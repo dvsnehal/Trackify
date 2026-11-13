@@ -4,17 +4,12 @@ import { createClient } from "@/lib/supabase/server";
 // Target of the link in the sign-in email.
 export async function GET(request: NextRequest) {
   const tokenHash = request.nextUrl.searchParams.get("token_hash");
-  const url = request.nextUrl.clone();
-  url.search = "";
+  // relative redirects: stay on whatever host the browser used
+  const go = (path: string) => new NextResponse(null, { status: 303, headers: { Location: path } });
   if (tokenHash) {
     const supabase = await createClient();
     const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "email" });
-    if (!error) {
-      url.pathname = "/";
-      return NextResponse.redirect(url);
-    }
+    if (!error) return go("/");
   }
-  url.pathname = "/sign-in";
-  url.search = "?expired=1";
-  return NextResponse.redirect(url);
+  return go("/sign-in?expired=1");
 }

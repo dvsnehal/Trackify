@@ -86,3 +86,20 @@ test("upload a report, correct a value, confirm it; drafts stay out of confirmed
   await page.getByRole("button", { name: "These values are correct — Save" }).click();
   await expect(page.getByText("Saved. These values now appear")).toBeVisible();
 });
+
+test("a PDF shared from another app (Android share target) lands on the Confirm screen", async ({ page }) => {
+  await signIn(page, email);
+  await expect(page.getByRole("heading", { name: "Kamala Iyer" })).toBeVisible();
+  const { readFileSync } = await import("node:fs");
+  const res = await page.request.post("/share-target", {
+    multipart: { file: { name: "report.pdf", mimeType: "application/pdf", buffer: readFileSync("fixtures/synthetic/S01.pdf") } },
+  });
+  expect(res.url()).toMatch(/\/share\/[0-9a-f-]{36}$/);
+  await page.goto(res.url());
+  await expect(page.getByRole("heading", { name: "Do these match your report?" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByLabel("Value for TSH (Thyroid Stimulating Hormone)")).toHaveValue("7.90");
+
+  const bad = await page.request.post("/share-target", { multipart: { file: { name: "x.pdf", mimeType: "application/pdf", buffer: Buffer.from("hello") } } });
+  await page.goto(bad.url());
+  await expect(page.getByText("That file isn't a PDF")).toBeVisible();
+});

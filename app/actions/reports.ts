@@ -40,6 +40,26 @@ export async function startUpload(profileId: string, size: number, source: "uplo
   return { ok: true, reportId: id, path };
 }
 
+// A PDF shared into the app sits in the user's inbox folder. Once they pick a person, move it to
+// that person's folder and create the report row. From here it is an ordinary upload.
+export async function claimShared(inboxId: string, profileId: string): Promise<StartUpload> {
+  const ctx = await getContext();
+  if (!z.uuid().safeParse(inboxId).success || !ctx.ownOrgId) return { ok: false, error: ERRORS.generic };
+  const bucket = ctx.supabase.storage.from("reports");
+  const inboxPath = `${ctx.ownOrgId}/_inbox/${inboxId}.pdf`;
+  const file = await bucket.download(inboxPath);
+  if (file.error) return { ok: false, error: "That shared file is no longer waiting. Please share it again." };
+  const started = await startUpload(profileId, file.data.size, "share_target");
+  if (!started.ok) return started;
+  const put = await bucket.upload(started.path, file.data, { contentType: "application/pdf", upsert: false });
+  if (put.error) {
+    await abandonUpload(started.reportId);
+    return { ok: false, error: ERRORS.generic };
+  }
+  await bucket.remove([inboxPath]);
+  return started;
+}
+
 // The upload did not complete: remove the placeholder row so it does not linger.
 export async function abandonUpload(reportId: string): Promise<void> {
   const ctx = await getContext();

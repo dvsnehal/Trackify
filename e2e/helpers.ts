@@ -11,6 +11,8 @@ const MAIL = "http://127.0.0.1:54324/api/v1";
 
 export async function freshEmail(prefix = "e2e"): Promise<string> {
   const email = `${prefix}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.test`;
+  // Repeated local test runs share one IP and would trip the app's own sign-in rate limit.
+  await admin.from("rate_limits").delete().neq("key", "");
   const { error } = await admin.from("signup_allowlist").insert({ email });
   if (error) throw new Error(`allow-list insert failed: ${error.code}`);
   return email;
@@ -26,11 +28,16 @@ export async function deleteUser(email: string): Promise<void> {
   await admin.from("signup_allowlist").delete().eq("email", email);
 }
 
-async function latestCode(email: string): Promise<string> {
-  for (let i = 0; i < 40; i++) {
-    const list = await (await fetch(`${MAIL}/search?query=${encodeURIComponent(`to:${email}`)}`)).json();
-    const id = list.messages?.[0]?.ID;
-    if (id) {
+async function newestMessageId(email: string): Promise<string | null> {
+  const list = await (await fetch(`${MAIL}/search?query=${encodeURIComponent(`to:${email}`)}`)).json();
+  return list.messages?.[0]?.ID ?? null;
+}
+
+// Waits for an email that arrived AFTER `previousId`, so a second sign-in never reuses an old code.
+async function nextCode(email: string, previousId: string | null): Promise<string> {
+  for (let i = 0; i < 60; i++) {
+    const id = await newestMessageId(email);
+    if (id && id !== previousId) {
       const msg = await (await fetch(`${MAIL}/message/${id}`)).json();
       const code = String(msg.Text ?? msg.HTML ?? "").match(/\b\d{6}\b/)?.[0];
       if (code) return code;
@@ -42,9 +49,10 @@ async function latestCode(email: string): Promise<string> {
 
 export async function signIn(page: Page, email: string): Promise<void> {
   await page.goto("/sign-in");
+  const before = await newestMessageId(email);
   await page.getByLabel("Your email address").fill(email);
   await page.getByRole("button", { name: "Email me a code" }).click();
-  await page.getByLabel("6-digit code").fill(await latestCode(email));
+  await page.getByLabel("6-digit code").fill(await nextCode(email, before));
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 

@@ -35,11 +35,11 @@ export function ActionForm({ action, children, className = "" }: { action: FormA
   );
 }
 
-export function SubmitButton({ children, pendingText = "Working…", variant = "primary", icon, className = "" }:
-  { children: ReactNode; pendingText?: string; variant?: "primary" | "secondary" | "danger" | "onDark" | "quiet"; icon?: IconName; className?: string }) {
+export function SubmitButton({ children, pendingText = "Working…", variant = "primary", icon, className = "", name, value }:
+  { children: ReactNode; pendingText?: string; variant?: "primary" | "secondary" | "danger" | "onDark" | "quiet"; icon?: IconName; className?: string; name?: string; value?: string }) {
   const pending = use(PendingContext);
   return (
-    <button type="submit" disabled={pending} className={buttonClass(variant, className)}>
+    <button type="submit" name={name} value={value} aria-disabled={pending} onClick={pending ? (e) => e.preventDefault() : undefined} className={buttonClass(variant, className)}>
       {icon && <Icon name={icon} />}
       {pending ? pendingText : children}
     </button>

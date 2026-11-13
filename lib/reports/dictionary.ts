@@ -4,7 +4,8 @@ import type { Dictionary } from "./pipeline";
 
 export type TestDefinition = Database["public"]["Tables"]["test_definitions"]["Row"];
 
-export async function loadDictionary(supabase: SupabaseClient<Database>): Promise<Dictionary & { definitions: TestDefinition[] }> {
+// `askedAndUnknown`: names the AI has already been asked about and did not recognise (null test_id).
+export async function loadDictionary(supabase: SupabaseClient<Database>): Promise<Dictionary & { definitions: TestDefinition[]; askedAndUnknown: Set<string> }> {
   const [defs, aliases, convs] = await Promise.all([
     supabase.from("test_definitions").select("*").order("category").order("canonical_name"),
     supabase.from("test_aliases").select("alias_normalized, test_id").limit(5000),
@@ -18,7 +19,8 @@ export async function loadDictionary(supabase: SupabaseClient<Database>): Promis
   return {
     definitions: defs.data,
     tests: new Map(defs.data.map((d) => [d.id, d])),
-    aliases: new Map(aliases.data.map((a) => [a.alias_normalized, a.test_id])),
+    aliases: new Map(aliases.data.flatMap((a) => (a.test_id ? [[a.alias_normalized, a.test_id] as [string, string]] : []))),
+    askedAndUnknown: new Set(aliases.data.filter((a) => !a.test_id).map((a) => a.alias_normalized)),
     conversions,
   };
 }

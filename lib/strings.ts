@@ -43,6 +43,8 @@ export const ERRORS = {
   too_large: "That file is larger than 10 MB. Please ask your lab for a smaller PDF.",
   too_many_pages: "That PDF has more than 30 pages, which is more than we can read.",
   encrypted: "That PDF is password-protected. Open it with its password, save a copy without one, and add that copy.",
-  scanned: "This PDF looks like a photo or scan. We can't read scanned reports yet. You can type the values in yourself.",
+  scanned: "This PDF looks like a photo or scan, and we can't read those yet. You can still keep it here and type the values in yourself.",
+  unreadable: "We couldn't open that PDF. It may be damaged. Please try downloading it from your lab again.",
+  duplicate: "You've already added this report.",
   consent_needed: "Please review and accept how your data is used before adding a report.",
 } as const;

@@ -275,14 +275,14 @@ isOneToOne: false
                   ]
                 },"test_aliases": {
                   Row: {
-                    "alias_normalized": string,"confidence": number | null,"created_at": string,"source": string,"test_id": string,"updated_at": string,"verified": boolean
+                    "alias_normalized": string,"confidence": number | null,"created_at": string,"source": string,"test_id": string | null,"updated_at": string,"verified": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "alias_normalized": string,"confidence"?: number | null,"created_at"?: string,"source": string,"test_id": string,"updated_at"?: string,"verified"?: boolean
+                    "alias_normalized": string,"confidence"?: number | null,"created_at"?: string,"source": string,"test_id"?: string | null,"updated_at"?: string,"verified"?: boolean
                   }
                   Update: {
-                    "alias_normalized"?: string,"confidence"?: number | null,"created_at"?: string,"source"?: string,"test_id"?: string,"updated_at"?: string,"verified"?: boolean
+                    "alias_normalized"?: string,"confidence"?: number | null,"created_at"?: string,"source"?: string,"test_id"?: string | null,"updated_at"?: string,"verified"?: boolean
                   }
                   Relationships: [
                     {

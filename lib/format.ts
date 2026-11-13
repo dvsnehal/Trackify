@@ -1,7 +1,8 @@
 // Locale rules (§3): dates DD MMM YYYY, numbers en-IN, timezone Asia/Kolkata.
 
-const DATE = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
-const MONTH = new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+// Hand-rolled month names: Intl's en-GB "short" gives "Sept", and the spec wants a strict MMM.
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const PARTS = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }); // yyyy-mm-dd in IST
 const NUMBER = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
 
 function toDate(d: string | Date): Date {
@@ -12,11 +13,14 @@ function toDate(d: string | Date): Date {
 export function formatDate(d: string | Date | null | undefined): string {
   if (!d) return "";
   const date = toDate(d);
-  return Number.isNaN(date.getTime()) ? "" : DATE.format(date);
+  if (Number.isNaN(date.getTime())) return "";
+  const [y, m, day] = PARTS.format(date).split("-");
+  return `${day} ${MONTHS[Number(m) - 1]} ${y}`;
 }
 
 export function formatMonth(d: string | Date): string {
-  return MONTH.format(toDate(d));
+  const [y, m] = PARTS.format(toDate(d)).split("-");
+  return `${MONTHS[Number(m) - 1]} ${y}`;
 }
 
 export function formatNumber(n: number): string {
@@ -24,7 +28,7 @@ export function formatNumber(n: number): string {
 }
 
 export function todayIST(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date()); // yyyy-mm-dd
+  return PARTS.format(new Date());
 }
 
 export function ageInYears(dateOfBirth: string, on: string = todayIST()): number {

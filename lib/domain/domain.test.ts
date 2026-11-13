@@ -99,7 +99,11 @@ describe("entitlements and format", () => {
     expect(canUpload(free, 999)).toBe(true);
     expect(canAddProfile({ ...free, max_profiles: 2 }, 2)).toBe(false);
   });
-  it("dates are DD MMM YYYY and never shift a day", () => expect(formatDate("2026-01-05")).toBe("05 Jan 2026"));
+  it("dates are DD MMM YYYY and never shift a day", () => {
+    expect(formatDate("2026-01-05")).toBe("05 Jan 2026");
+    expect(formatDate("2026-09-14")).toBe("14 Sep 2026");
+    expect(formatDate("2026-09-14T20:00:00Z")).toBe("15 Sep 2026"); // 01:30 IST next day
+  });
   it("age", () => {
     expect(ageInYears("2010-11-15", "2026-11-14")).toBe(15);
     expect(ageInYears("2008-11-14", "2026-11-14")).toBe(18);

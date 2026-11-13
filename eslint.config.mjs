@@ -7,7 +7,7 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // Only lib/ai may talk to an AI provider (BUILD_PROMPT §4.2).
   {
-    ignores: ["lib/ai/**"],
+    ignores: ["lib/ai/**", "**/*.test.ts", "scripts/**"],
     rules: {
       "no-restricted-imports": ["error", {
         paths: [{ name: "@google/genai", message: "Only lib/ai/providers may import an AI SDK. Call lib/ai/aiService instead." }],

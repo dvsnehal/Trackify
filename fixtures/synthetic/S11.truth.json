@@ -1,0 +1,56 @@
+{
+  "fixture": "S11",
+  "lab_name": "Sunrise Health Checkup Centre",
+  "report_date": "2026-02-14",
+  "collected_date": "2026-02-14",
+  "layout": "C",
+  "scanned": false,
+  "patient_is_default_profile": true,
+  "results": [
+    {
+      "name": "Haemoglobin",
+      "value": "11.9",
+      "unit": "g/dL",
+      "range": "12.0 - 15.0",
+      "flag": "L",
+      "slug": "haemoglobin",
+      "section": "HAEMOGRAM"
+    },
+    {
+      "name": "Platelet Count",
+      "value": "312",
+      "unit": "10^3/µL",
+      "range": "150 - 410",
+      "flag": null,
+      "slug": "platelet_count",
+      "section": "HAEMOGRAM"
+    },
+    {
+      "name": "Random Blood Sugar",
+      "value": "142",
+      "unit": "mg/dL",
+      "range": "70 - 140",
+      "flag": "H",
+      "slug": "random_glucose",
+      "section": "BIOCHEMISTRY"
+    },
+    {
+      "name": "Serum Iron",
+      "value": "58",
+      "unit": "µg/dL",
+      "range": "50 - 170",
+      "flag": null,
+      "slug": "serum_iron",
+      "section": "IRON STUDIES"
+    },
+    {
+      "name": "TIBC",
+      "value": "388",
+      "unit": "µg/dL",
+      "range": "250 - 450",
+      "flag": null,
+      "slug": "tibc",
+      "section": "IRON STUDIES"
+    }
+  ]
+}

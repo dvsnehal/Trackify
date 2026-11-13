@@ -1,0 +1,10 @@
+{
+  "fixture": "S13",
+  "lab_name": "Meridian Diagnostics",
+  "report_date": "2026-04-02",
+  "collected_date": "2026-04-02",
+  "layout": "A",
+  "scanned": true,
+  "patient_is_default_profile": true,
+  "results": []
+}

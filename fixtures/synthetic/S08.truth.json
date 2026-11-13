@@ -1,0 +1,56 @@
+{
+  "fixture": "S08",
+  "lab_name": "Harbourline Clinical Laboratory",
+  "report_date": "2026-06-30",
+  "collected_date": "2026-06-30",
+  "layout": "A",
+  "scanned": false,
+  "patient_is_default_profile": true,
+  "results": [
+    {
+      "name": "Glucose, Fasting",
+      "value": "5.8",
+      "unit": "mmol/L",
+      "range": "3.9 - 5.5",
+      "flag": "H",
+      "slug": "fasting_glucose",
+      "section": "BIOCHEMISTRY"
+    },
+    {
+      "name": "Creatinine, Serum",
+      "value": "78",
+      "unit": "µmol/L",
+      "range": "49 - 90",
+      "flag": null,
+      "slug": "creatinine",
+      "section": "BIOCHEMISTRY"
+    },
+    {
+      "name": "Cholesterol, Total",
+      "value": "5.4",
+      "unit": "mmol/L",
+      "range": "< 5.2",
+      "flag": "H",
+      "slug": "total_cholesterol",
+      "section": "BIOCHEMISTRY"
+    },
+    {
+      "name": "Hemoglobin",
+      "value": "124",
+      "unit": "g/L",
+      "range": "120 - 150",
+      "flag": null,
+      "slug": "haemoglobin",
+      "section": "HAEMATOLOGY"
+    },
+    {
+      "name": "Calcium, Total",
+      "value": "2.31",
+      "unit": "mmol/L",
+      "range": "2.15 - 2.55",
+      "flag": null,
+      "slug": "calcium",
+      "section": "BIOCHEMISTRY"
+    }
+  ]
+}

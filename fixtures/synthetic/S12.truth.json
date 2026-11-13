@@ -1,0 +1,83 @@
+{
+  "fixture": "S12",
+  "lab_name": "Northgate Pathology Labs",
+  "report_date": "2026-07-12",
+  "collected_date": "2026-07-11",
+  "layout": "B",
+  "scanned": false,
+  "patient_is_default_profile": false,
+  "results": [
+    {
+      "name": "Haemoglobin (Hb)",
+      "value": "14.6",
+      "unit": "gm/dL",
+      "range": "13.0 - 17.0",
+      "flag": null,
+      "slug": "haemoglobin",
+      "section": "COMPLETE BLOOD COUNT"
+    },
+    {
+      "name": "Total Cholesterol",
+      "value": "212",
+      "unit": "mg/dL",
+      "range": "Desirable < 200 / Borderline 200 - 239 / High >= 240",
+      "flag": null,
+      "slug": "total_cholesterol",
+      "section": "LIPID PROFILE"
+    },
+    {
+      "name": "Triglycerides",
+      "value": "164",
+      "unit": "mg/dL",
+      "range": "< 150",
+      "flag": "H",
+      "slug": "triglycerides",
+      "section": "LIPID PROFILE"
+    },
+    {
+      "name": "HDL Cholesterol",
+      "value": "47",
+      "unit": "mg/dL",
+      "range": "> 40",
+      "flag": null,
+      "slug": "hdl_cholesterol",
+      "section": "LIPID PROFILE"
+    },
+    {
+      "name": "LDL Cholesterol",
+      "value": "132",
+      "unit": "mg/dL",
+      "range": "< 100",
+      "flag": "H",
+      "slug": "ldl_cholesterol",
+      "section": "LIPID PROFILE"
+    },
+    {
+      "name": "VLDL Cholesterol",
+      "value": "33",
+      "unit": "mg/dL",
+      "range": "< 30",
+      "flag": "H",
+      "slug": "vldl_cholesterol",
+      "section": "LIPID PROFILE"
+    },
+    {
+      "name": "TC/HDL Ratio",
+      "value": "4.5",
+      "unit": null,
+      "range": "< 5.0",
+      "flag": null,
+      "slug": "tc_hdl_ratio",
+      "section": "LIPID PROFILE"
+    },
+    {
+      "name": "PSA Total",
+      "value": "1.24",
+      "unit": "ng/mL",
+      "range": "< 4.0",
+      "flag": null,
+      "slug": "psa_total",
+      "section": "IMMUNOLOGY"
+    }
+  ]
+}

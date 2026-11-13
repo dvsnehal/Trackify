@@ -1,0 +1,83 @@
+{
+  "fixture": "S10",
+  "lab_name": "Harbourline Clinical Laboratory",
+  "report_date": "2026-10-06",
+  "collected_date": "2026-10-05",
+  "layout": "A",
+  "scanned": false,
+  "patient_is_default_profile": true,
+  "results": [
+    {
+      "name": "Hb",
+      "value": "12.1",
+      "unit": "g/dL",
+      "range": "12.0 - 15.0",
+      "flag": null,
+      "slug": "haemoglobin",
+      "section": "ROUTINE"
+    },
+    {
+      "name": "S. Creatinine",
+      "value": "0.88",
+      "unit": "mg/dL",
+      "range": "0.55 - 1.02",
+      "flag": null,
+      "slug": "creatinine",
+      "section": "ROUTINE"
+    },
+    {
+      "name": "SGPT/ALT",
+      "value": "41",
+      "unit": "IU/L",
+      "range": "< 45",
+      "flag": null,
+      "slug": "sgpt_alt",
+      "section": "ROUTINE"
+    },
+    {
+      "name": "Vit D Total",
+      "value": "24.9",
+      "unit": "ng/mL",
+      "range": "30 - 100",
+      "flag": "L",
+      "slug": "vitamin_d_25oh",
+      "section": "ROUTINE"
+    },
+    {
+      "name": "Vit B12",
+      "value": "389",
+      "unit": "pg/mL",
+      "range": "187 - 883",
+      "flag": null,
+      "slug": "vitamin_b12",
+      "section": "ROUTINE"
+    },
+    {
+      "name": "Glycosylated Haemoglobin",
+      "value": "6.2",
+      "unit": "%",
+      "range": "< 5.7",
+      "flag": "H",
+      "slug": "hba1c",
+      "section": "ROUTINE"
+    },
+    {
+      "name": "Serum Copper",
+      "value": "104",
+      "unit": "µg/dL",
+      "range": "80 - 155",
+      "flag": null,
+      "slug": null,
+      "section": "ROUTINE"
+    },
+    {
+      "name": "Anti Thyroid Peroxidase Ab",
+      "value": "34",
+      "unit": "IU/mL",
+      "range": "< 35",
+      "flag": null,
+      "slug": null,
+      "section": "ROUTINE"
+    }
+  ]
+}

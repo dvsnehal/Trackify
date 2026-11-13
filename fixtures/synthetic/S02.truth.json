@@ -1,0 +1,65 @@
+{
+  "fixture": "S02",
+  "lab_name": "Meridian Diagnostics",
+  "report_date": "2025-07-22",
+  "collected_date": "2025-07-22",
+  "layout": "A",
+  "scanned": false,
+  "patient_is_default_profile": true,
+  "results": [
+    {
+      "name": "TSH (Ultrasensitive)",
+      "value": "6.40",
+      "unit": "µIU/mL",
+      "range": "0.35 - 4.94",
+      "flag": "H",
+      "slug": "tsh",
+      "section": "THYROID PROFILE"
+    },
+    {
+      "name": "Free T4",
+      "value": "0.93",
+      "unit": "ng/dL",
+      "range": "0.70 - 1.48",
+      "flag": null,
+      "slug": "ft4",
+      "section": "THYROID PROFILE"
+    },
+    {
+      "name": "25 OH Vitamin D",
+      "value": "14.0",
+      "unit": "ng/mL",
+      "range": "30 - 100",
+      "flag": "L",
+      "slug": "vitamin_d_25oh",
+      "section": "VITAMINS"
+    },
+    {
+      "name": "Vitamin B12",
+      "value": "198",
+      "unit": "pg/mL",
+      "range": "187 - 883",
+      "flag": null,
+      "slug": "vitamin_b12",
+      "section": "VITAMINS"
+    },
+    {
+      "name": "Fasting Blood Sugar",
+      "value": "112",
+      "unit": "mg/dL",
+      "range": "70 - 100",
+      "flag": "H",
+      "slug": "fasting_glucose",
+      "section": "DIABETES"
+    },
+    {
+      "name": "Haemoglobin",
+      "value": "11.6",
+      "unit": "g/dL",
+      "range": "12.0 - 15.0",
+      "flag": "L",
+      "slug": "haemoglobin",
+      "section": "HAEMATOLOGY"
+    }
+  ]
+}

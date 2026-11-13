@@ -1,0 +1,146 @@
+{
+  "fixture": "S06",
+  "lab_name": "Northgate Pathology Labs",
+  "report_date": "2026-01-10",
+  "collected_date": "2026-01-09",
+  "layout": "B",
+  "scanned": false,
+  "patient_is_default_profile": true,
+  "results": [
+    {
+      "name": "Haemoglobin (Hb)",
+      "value": "12.9",
+      "unit": "gm/dL",
+      "range": "12.0 - 15.0",
+      "flag": null,
+      "slug": "haemoglobin",
+      "section": "COMPLETE BLOOD COUNT"
+    },
+    {
+      "name": "Total RBC Count",
+      "value": "4.52",
+      "unit": "mill/cumm",
+      "range": "3.8 - 4.8",
+      "flag": null,
+      "slug": "rbc_count",
+      "section": "COMPLETE BLOOD COUNT"
+    },
+    {
+      "name": "Total Leucocyte Count (TLC)",
+      "value": "11,400",
+      "unit": "/cumm",
+      "range": "4,000 - 10,000",
+      "flag": "H",
+      "slug": "wbc_count",
+      "section": "COMPLETE BLOOD COUNT"
+    },
+    {
+      "name": "Platelet Count",
+      "value": "2.85",
+      "unit": "lakhs/cumm",
+      "range": "1.5 - 4.1",
+      "flag": null,
+      "slug": "platelet_count",
+      "section": "COMPLETE BLOOD COUNT"
+    },
+    {
+      "name": "Packed Cell Volume (PCV)",
+      "value": "39.4",
+      "unit": "%",
+      "range": "36 - 46",
+      "flag": null,
+      "slug": "pcv",
+      "section": "COMPLETE BLOOD COUNT"
+    },
+    {
+      "name": "MCV",
+      "value": "87.2",
+      "unit": "fL",
+      "range": "83 - 101",
+      "flag": null,
+      "slug": "mcv",
+      "section": "COMPLETE BLOOD COUNT"
+    },
+    {
+      "name": "MCH",
+      "value": "28.5",
+      "unit": "pg",
+      "range": "27 - 32",
+      "flag": null,
+      "slug": "mch",
+      "section": "COMPLETE BLOOD COUNT"
+    },
+    {
+      "name": "MCHC",
+      "value": "32.7",
+      "unit": "g/dL",
+      "range": "31.5 - 34.5",
+      "flag": null,
+      "slug": "mchc",
+      "section": "COMPLETE BLOOD COUNT"
+    },
+    {
+      "name": "RDW-CV",
+      "value": "13.1",
+      "unit": "%",
+      "range": "11.6 - 14.0",
+      "flag": null,
+      "slug": "rdw_cv",
+      "section": "COMPLETE BLOOD COUNT"
+    },
+    {
+      "name": "Neutrophils",
+      "value": "72",
+      "unit": "%",
+      "range": "40 - 80",
+      "flag": null,
+      "slug": "neutrophils",
+      "section": "COMPLETE BLOOD COUNT"
+    },
+    {
+      "name": "Lymphocytes",
+      "value": "19",
+      "unit": "%",
+      "range": "20 - 40",
+      "flag": "L",
+      "slug": "lymphocytes",
+      "section": "COMPLETE BLOOD COUNT"
+    },
+    {
+      "name": "Monocytes",
+      "value": "6",
+      "unit": "%",
+      "range": "2 - 10",
+      "flag": null,
+      "slug": "monocytes",
+      "section": "COMPLETE BLOOD COUNT"
+    },
+    {
+      "name": "Eosinophils",
+      "value": "3",
+      "unit": "%",
+      "range": "1 - 6",
+      "flag": null,
+      "slug": "eosinophils",
+      "section": "COMPLETE BLOOD COUNT"
+    },
+    {
+      "name": "Basophils",
+      "value": "0",
+      "unit": "%",
+      "range": "< 2",
+      "flag": null,
+      "slug": "basophils",
+      "section": "COMPLETE BLOOD COUNT"
+    },
+    {
+      "name": "ESR (Westergren)",
+      "value": "28",
+      "unit": "mm/1st hr",
+      "range": "0 - 20",
+      "flag": "H",
+      "slug": "esr",
+      "section": "COMPLETE BLOOD COUNT"
+    }
+  ]
+}

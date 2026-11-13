@@ -1,0 +1,74 @@
+{
+  "fixture": "S09",
+  "lab_name": "Northgate Pathology Labs",
+  "report_date": "2026-08-02",
+  "collected_date": "2026-08-02",
+  "layout": "B",
+  "scanned": false,
+  "patient_is_default_profile": true,
+  "results": [
+    {
+      "name": "hs-CRP",
+      "value": "<0.15",
+      "unit": "mg/L",
+      "range": "< 1.0",
+      "flag": null,
+      "slug": "hs_crp",
+      "section": "IMMUNOLOGY"
+    },
+    {
+      "name": "HBsAg",
+      "value": "Non Reactive",
+      "unit": null,
+      "range": "Non Reactive",
+      "flag": null,
+      "slug": "hbsag",
+      "section": "SEROLOGY"
+    },
+    {
+      "name": "Urine Glucose",
+      "value": "Negative",
+      "unit": null,
+      "range": "Negative",
+      "flag": null,
+      "slug": "urine_glucose",
+      "section": "URINE ROUTINE"
+    },
+    {
+      "name": "Urine Protein",
+      "value": "Trace",
+      "unit": null,
+      "range": "Negative",
+      "flag": null,
+      "slug": "urine_protein",
+      "section": "URINE ROUTINE"
+    },
+    {
+      "name": "Urine Ketones",
+      "value": "Negative",
+      "unit": null,
+      "range": "Negative",
+      "flag": null,
+      "slug": "urine_ketones",
+      "section": "URINE ROUTINE"
+    },
+    {
+      "name": "Urine pH",
+      "value": "6.0",
+      "unit": null,
+      "range": "5.0 - 8.0",
+      "flag": null,
+      "slug": "urine_ph",
+      "section": "URINE ROUTINE"
+    },
+    {
+      "name": "Serum Ferritin",
+      "value": ">1000",
+      "unit": "ng/mL",
+      "range": "13 - 150",
+      "flag": "H",
+      "slug": "ferritin",
+      "section": "IMMUNOLOGY"
+    }
+  ]
+}

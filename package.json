@@ -14,7 +14,7 @@
     "db:types": "supabase gen types typescript --local > lib/supabase/database.types.ts",
     "test:rls": "supabase test db",
     "test:e2e": "playwright test",
-    "eval": "tsx scripts/eval.ts",
+    "eval": "tsx --conditions=react-server scripts/eval.mts",
     "check:bundle": "node scripts/check-bundle.mjs"
   },
   "dependencies": {

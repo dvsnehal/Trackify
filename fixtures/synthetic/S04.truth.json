@@ -1,0 +1,74 @@
+{
+  "fixture": "S04",
+  "lab_name": "Meridian Diagnostics",
+  "report_date": "2026-03-12",
+  "collected_date": "2026-03-12",
+  "layout": "A",
+  "scanned": false,
+  "patient_is_default_profile": true,
+  "results": [
+    {
+      "name": "TSH (Ultrasensitive)",
+      "value": "4.60",
+      "unit": "µIU/mL",
+      "range": "0.35 - 4.94",
+      "flag": null,
+      "slug": "tsh",
+      "section": "THYROID PROFILE"
+    },
+    {
+      "name": "Free T4",
+      "value": "1.04",
+      "unit": "ng/dL",
+      "range": "0.70 - 1.48",
+      "flag": null,
+      "slug": "ft4",
+      "section": "THYROID PROFILE"
+    },
+    {
+      "name": "25 OH Vitamin D",
+      "value": "22.7",
+      "unit": "ng/mL",
+      "range": "30 - 100",
+      "flag": "L",
+      "slug": "vitamin_d_25oh",
+      "section": "VITAMINS"
+    },
+    {
+      "name": "Vitamin B12",
+      "value": "455",
+      "unit": "pg/mL",
+      "range": "187 - 883",
+      "flag": null,
+      "slug": "vitamin_b12",
+      "section": "VITAMINS"
+    },
+    {
+      "name": "HbA1c",
+      "value": "6.4",
+      "unit": "%",
+      "range": "Non-diabetic < 5.7 / Pre-diabetic 5.7 - 6.4 / Diabetic >= 6.5",
+      "flag": null,
+      "slug": "hba1c",
+      "section": "DIABETES"
+    },
+    {
+      "name": "Fasting Blood Sugar",
+      "value": "98",
+      "unit": "mg/dL",
+      "range": "70 - 100",
+      "flag": null,
+      "slug": "fasting_glucose",
+      "section": "DIABETES"
+    },
+    {
+      "name": "Haemoglobin",
+      "value": "11.8",
+      "unit": "g/dL",
+      "range": "12.0 - 15.0",
+      "flag": "L",
+      "slug": "haemoglobin",
+      "section": "HAEMATOLOGY"
+    }
+  ]
+}

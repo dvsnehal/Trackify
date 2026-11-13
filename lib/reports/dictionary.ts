@@ -1,0 +1,24 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/lib/supabase/database.types";
+import type { Dictionary } from "./pipeline";
+
+export type TestDefinition = Database["public"]["Tables"]["test_definitions"]["Row"];
+
+export async function loadDictionary(supabase: SupabaseClient<Database>): Promise<Dictionary & { definitions: TestDefinition[] }> {
+  const [defs, aliases, convs] = await Promise.all([
+    supabase.from("test_definitions").select("*").order("category").order("canonical_name"),
+    supabase.from("test_aliases").select("alias_normalized, test_id").limit(5000),
+    supabase.from("unit_conversions").select("test_id, from_unit, factor, offset"),
+  ]);
+  if (defs.error || aliases.error || convs.error) throw new Error("dictionary_unavailable");
+  const conversions: Dictionary["conversions"] = new Map();
+  for (const c of convs.data) {
+    conversions.set(c.test_id, [...(conversions.get(c.test_id) ?? []), { from_unit: c.from_unit, factor: Number(c.factor), offset: Number(c.offset) }]);
+  }
+  return {
+    definitions: defs.data,
+    tests: new Map(defs.data.map((d) => [d.id, d])),
+    aliases: new Map(aliases.data.map((a) => [a.alias_normalized, a.test_id])),
+    conversions,
+  };
+}

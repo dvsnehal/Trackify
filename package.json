@@ -14,7 +14,8 @@
     "db:types": "supabase gen types typescript --local > lib/supabase/database.types.ts",
     "test:rls": "supabase test db",
     "test:e2e": "playwright test",
-    "eval": "tsx scripts/eval.ts"
+    "eval": "tsx scripts/eval.ts",
+    "check:bundle": "node scripts/check-bundle.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.3.0",

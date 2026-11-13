@@ -1,32 +1,23 @@
 # Progress
 Last updated: 14 Nov 2026 01:50 IST · Last commit: (first commit)
-## Current milestone: WAITING: design approval
+## Current milestone: M2 — Upload, extraction, confirm
 ## Next action
-Ask the owner to choose a design direction (A Ledger / B Gauge (recommended) / C Report card / a mix / "you pick"). Options and screenshots: `docs/DESIGN_OPTIONS.md`. Record the choice in `docs/DECISIONS.md`, then: write `docs/DESIGN.md`, build tokens + core components + `/dev/styleguide`, delete the unused `app/dev/directions/*` pages, and continue with task 1.23 (server actions) and 1.34 onward in `docs/PLAN.md`.
+Start M2 task 2.1 in docs/PLAN.md: `lib/security/fileValidation.ts` (magic bytes, size, page count, encryption) and `lib/pdf` (unpdf text extraction, scanned detection, SHA-256), with unit tests. Then redaction (2.3), `lib/ai` (2.5–2.6), fixtures (2.7–2.8), pipeline (2.9), upload routes and UI (2.10–2.12), Confirm screen (2.13–2.15).
 ## In progress (partial work)
 Nothing half-done.
 ## Milestones
-- [ ] M1 Foundation and design system
-  - [x] 1.1 Skills inventory, CLAUDE.md, PROGRESS.md, branch, .gitignore
-  - [x] 1.2 External facts verified (docs/DECISIONS.md)
-  - [x] 1.3 NEEDS_FROM_OWNER.md, .env.example
-  - [x] 1.4 Scaffold Next.js 16 + TS strict + Tailwind 4 + ESLint + Prettier + Vitest
-  - [x] 1.5 Supabase local stack running
-  - [x] 1.6–1.10 Migrations applied cleanly (schema, rls, functions, dictionary, lockdown)
-  - [x] 1.11–1.12 pgTAP RLS tests (69 assertions)
-  - [x] 1.15 Generated types
-  - [x] 1.16–1.22 config, Supabase clients, proxy (session, CSP, route protection), normalize, domain, security helpers
-  - [ ] 1.23 Server actions (sign-in, consent, profiles)
-  - [ ] 1.24 GitHub Actions CI
-  - [x] 1.25–1.29 Three design directions built, screenshotted, axe-checked; docs/DESIGN_OPTIONS.md
-  - [ ] 1.30 Owner chooses a direction (WAITING)
-  - [ ] 1.31–1.39 Design system and first screens
+- [x] M1 Foundation and design system (done 14 Nov 2026; design direction: Gauge)
+  - [x] Docs, scaffold, Supabase local, migrations, RLS tests, types, libraries, proxy
+  - [x] Design gate passed; docs/DESIGN.md, tokens, components, /dev/styleguide
+  - [x] Sign-in (email code), consent, profiles + switcher, settings (text size), disclaimer, PWA shell
+  - [x] CI workflow written (.github/workflows/ci.yml). NOT yet run: no GitHub remote exists.
 - [ ] M2 Upload, extraction, confirm
 - [ ] M3 Insights, family and data rights
 - [ ] M4 Hardening and handover
 ## Verification status
-14 Nov 2026: typecheck clean · unit 75/75 · RLS 69/69 · axe on 9 direction pages at 360 and 1280 px: 0 violations · lint, build, e2e, eval: not run yet.
+14 Nov 2026: typecheck clean · lint clean · unit 75/75 · RLS 69/69 · e2e 2/2 (sign-up → consent → profile at 360 px, with axe) · production build OK · client-bundle check clean · eval: not run yet (M2).
 ## Known issues & blockers
 - Vitamin D, Free T3, urea and HbA1c unit conversions are not seeded (unverified); see docs/OPEN_QUESTIONS.md.
-- Not pushed to GitHub; no remote exists yet. CI workflow will be written but cannot run until the owner creates a repository (NEEDS_FROM_OWNER.md §3).
+- Not pushed to GitHub; no remote exists yet, so CI has never run. Milestones are merged to `main` locally after the same checks pass on this machine.
+- The dev server can serve a stale stylesheet after `app/globals.css` changes: restart `npm run dev` (and delete `.next`) if colours look wrong.
 ## See also: docs/DECISIONS.md, NEEDS_FROM_OWNER.md, docs/OPEN_QUESTIONS.md

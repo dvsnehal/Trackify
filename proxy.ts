@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { contentSecurityPolicy, STATIC_SECURITY_HEADERS } from "@/lib/security/headers";
 
 // Paths reachable without a session. Everything else is protected (§6).
-const PUBLIC = [/^\/sign-in/, /^\/auth\//, /^\/offline$/, /^\/privacy$/];
+const PUBLIC = [/^\/sign-in/, /^\/auth\//, /^\/privacy$/];
 const DEV_ONLY = /^\/dev\//;
 
 export async function proxy(request: NextRequest) {
@@ -53,5 +53,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Static assets, icons, manifest and the service worker skip the proxy.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icons/|manifest.webmanifest|sw.js|.*\\.(?:svg|png|ico|woff2)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icons/|manifest.webmanifest|sw.js|offline.html|.*\\.(?:svg|png|ico|woff2)$).*)"],
 };

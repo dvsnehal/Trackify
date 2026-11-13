@@ -1,0 +1,39 @@
+name: CI
+on:
+  push:
+    branches: [main, build/v1]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Local Supabase defaults: public, well-known development keys. Not secrets.
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
+      AI_PROVIDER_DATA_TRAINING: possible
+      ALLOW_NON_FAMILY_SIGNUPS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - name: Start local Supabase
+        run: npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime
+      - name: Export local keys
+        run: |
+          npx supabase status -o env | grep -E '^(ANON_KEY|SERVICE_ROLE_KEY)=' | sed 's/^ANON_KEY=/NEXT_PUBLIC_SUPABASE_ANON_KEY=/; s/^SERVICE_ROLE_KEY=/SUPABASE_SERVICE_ROLE_KEY=/' | tr -d '"' >> "$GITHUB_ENV"
+      - name: RLS tests
+        run: npm run test:rls
+      - name: Generated types are up to date
+        run: |
+          npx supabase gen types typescript --local > /tmp/types.ts
+          diff /tmp/types.ts lib/supabase/database.types.ts
+      - run: npm run build
+      - run: node scripts/check-bundle.mjs

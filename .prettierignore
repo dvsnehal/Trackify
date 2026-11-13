@@ -1,0 +1,7 @@
+.next
+node_modules
+supabase/.temp
+lib/supabase/database.types.ts
+fixtures
+package-lock.json
+*.md

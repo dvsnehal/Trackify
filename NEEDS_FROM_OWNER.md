@@ -1,0 +1,43 @@
+# Needs from the owner
+
+Things only you can do. Nothing here blocks local development: the app runs on your computer with a local database and a stand-in ("mock") AI.
+
+## Read this first: real reports and the free Gemini tier
+
+Google's terms for the **free** Gemini API (effective 23 Mar 2026) say that submitted content is used to improve Google's products, that human reviewers may read it, and that you should **not submit sensitive or personal information** to the free tier.
+
+The app removes names, phone numbers, addresses and IDs before sending report text to the AI, but this is best-effort, and the test values themselves are still sent. Before uploading your mother's real reports with a free Gemini key, decide whether you and she are comfortable with that. The alternatives are:
+
+- keep using the mock AI and type values in by hand on the Confirm screen (nothing leaves your computer), or
+- move to a paid Gemini tier, whose terms exclude training (this costs money, so it is a production step; see `docs/PRODUCTION.md`).
+
+## 1. Optional: a free Gemini API key (enables real extraction)
+
+1. Go to https://aistudio.google.com/ and sign in with a Google account.
+2. Choose **Get API key** → **Create API key**. Do **not** enable billing.
+3. Open the file `.env.local` in this folder and paste the key after `AI_API_KEY=`.
+4. Restart the app (`npm run dev`).
+
+Without a key the app uses the mock AI: synthetic sample reports extract correctly, any other PDF opens the Confirm screen empty for manual entry.
+
+## 2. Allow your own email to sign in
+
+Sign-up is invite-only by design. Locally, these addresses already work: `owner@example.test`, `caregiver@example.test`, `other@example.test`. Sign-in codes arrive in the local mail viewer at http://127.0.0.1:54324, not in a real inbox.
+
+To allow a real address on a cloud project, run this in the Supabase SQL editor:
+
+```sql
+insert into public.signup_allowlist (email) values ('you@example.com');
+```
+
+## 3. Later: cloud accounts for a preview deployment (all free)
+
+Not done for you, because the build must never create accounts or sign in on your behalf.
+
+1. **Supabase**: create a free project at https://supabase.com in region **Mumbai (ap-south-1)**. Copy the project URL, anon key and service-role key into Vercel's environment variables (step 3). Apply the database with `npx supabase link` then `npx supabase db push`.
+2. **GitHub**: create a private repository and push this folder to it. CI then runs on every push.
+3. **Vercel**: create a free Hobby account at https://vercel.com, import the GitHub repository, and add every variable from `.env.example`. Hobby is for personal, non-commercial use only.
+
+## 4. Decisions that need a lawyer
+
+Everything marked **NEEDS LEGAL REVIEW** in `docs/PRIVACY.md`.

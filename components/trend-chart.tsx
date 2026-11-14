@@ -26,9 +26,14 @@ export function TrendChart({ points, events, band, unit, name }:
   const values = points.map((p) => p.value);
   const lo = Math.min(...values, band?.low ?? Infinity);
   const hi = Math.max(...values, band?.high ?? -Infinity);
-  const pad = (hi - lo || Math.abs(hi) || 1) * 0.18;
-  const yMin = lo - pad < 0 && lo >= 0 ? 0 : lo - pad;
-  const yMax = hi + pad;
+  // Round the axis to "nice" steps (1, 2, 2.5, 5 x 10^n) so the labels are numbers people expect.
+  const pad = (hi - lo || Math.abs(hi) || 1) * 0.15;
+  const rough = (hi - lo + 2 * pad) / 4;
+  const mag = 10 ** Math.floor(Math.log10(rough));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((x) => x >= rough)!;
+  const yMin = Math.max(lo >= 0 ? 0 : -Infinity, Math.floor((lo - pad) / step) * step);
+  const yMax = Math.ceil((hi + pad) / step) * step;
+  const ticks = Array.from({ length: Math.round((yMax - yMin) / step) + 1 }, (_, i) => Number((yMin + i * step).toPrecision(10)));
   const tMin = points[0].t, tMax = points[points.length - 1].t;
   const tPad = (tMax - tMin || 86_400_000 * 30) * 0.06;
   const shown = events.filter((e) => e.t >= tMin - tPad && e.t <= tMax + tPad);
@@ -47,7 +52,7 @@ export function TrendChart({ points, events, band, unit, name }:
           {band?.low != null && <ReferenceLine y={band.low} stroke={BAND_EDGE} strokeDasharray="2 4" label={{ value: formatNumber(band.low), position: "right", fill: MUTED, fontSize: 12 }} />}
           <XAxis dataKey="t" type="number" scale="time" domain={[tMin - tPad, tMax + tPad]} tickFormatter={(t: number) => formatMonth(new Date(t))}
             tick={{ fill: MUTED, fontSize: 12 }} tickLine={false} axisLine={{ stroke: GRID }} minTickGap={40} />
-          <YAxis domain={[yMin, yMax]} tickFormatter={(v: number) => formatNumber(Number(v.toPrecision(3)))} tick={{ fill: MUTED, fontSize: 12 }} tickLine={false} axisLine={false} width={44} tickCount={4} />
+          <YAxis domain={[yMin, yMax]} ticks={ticks} tickFormatter={(v: number) => formatNumber(v)} tick={{ fill: MUTED, fontSize: 12 }} tickLine={false} axisLine={false} width={44} />
           {shown.map((e) => (
             <ReferenceLine key={`${e.t}-${e.label}`} x={e.t} stroke={EVENT} strokeWidth={1.5} strokeDasharray="4 4"
               label={{ value: e.label.length > 22 ? `${e.label.slice(0, 21)}…` : e.label, position: "top", fill: EVENT, fontSize: 12, fontWeight: 600 }} />

@@ -138,9 +138,10 @@ export default async function Confirm({ params }: { params: Promise<{ id: string
             <SubmitButton variant="secondary" pendingText="Adding…" icon="plus" className="mt-4" name="intent" value="add">Add this test</SubmitButton>
           </details>
 
-          <div className="no-print sticky bottom-0 -mx-4 flex flex-col gap-2 bg-white/95 px-4 py-3 md:-mx-8 md:flex-row md:items-center md:px-8">
+          <SubmitButton variant="quiet" pendingText="Deleting…" name="intent" value="discard" icon="trash">Delete this report instead</SubmitButton>
+
+          <div className="sticky bottom-0 -mx-4 border-t border-line bg-white px-4 py-3 md:-mx-8 md:px-8">
             <SubmitButton pendingText="Saving…" icon="check" className="w-full md:w-auto" name="intent" value="confirm">These values are correct — Save</SubmitButton>
-            <SubmitButton variant="quiet" pendingText="Deleting…" name="intent" value="discard">Delete this report</SubmitButton>
           </div>
         </div>
       </Page>

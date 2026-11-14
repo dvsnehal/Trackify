@@ -1,0 +1,134 @@
+import { expect, test, type Page } from "@playwright/test";
+import { admin, deleteUser, expectAccessible, expectNoSidewaysScroll, freshEmail, signIn } from "./helpers";
+
+// The full journey from BUILD_PROMPT §11, at a 360 px mobile viewport:
+// sign-up/consent -> profile -> upload -> confirm -> trend -> event -> marker -> doctor sheet -> export -> delete profile.
+let email: string;
+let carer: string;
+test.beforeAll(async () => { email = await freshEmail("journey"); carer = `carer-${Date.now()}@example.test`; });
+test.afterAll(async () => { await deleteUser(email); await deleteUser(carer); });
+
+async function addReport(page: Page, fixture: string) {
+  await page.getByRole("link", { name: "Add report" }).click();
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Choose a PDF" }).click();
+  await (await chooser).setFiles(`fixtures/synthetic/${fixture}.pdf`);
+  await expect(page.getByRole("heading", { name: "Do these match your report?" })).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "These values are correct — Save" }).click();
+  await expect(page.getByText("Saved. These values now appear")).toBeVisible();
+}
+
+test("full journey", async ({ page, browser }) => {
+  test.setTimeout(180_000);
+  const errors: string[] = [];
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+
+  await signIn(page, email);
+  await page.getByLabel(/I understand and agree/).check();
+  await page.getByRole("button", { name: "Agree and continue" }).click();
+  await page.getByLabel("Name").fill("Kamala Iyer");
+  await page.getByLabel("Date of birth (optional)").fill("1968-02-11");
+  await page.getByRole("button", { name: "Continue" }).click();
+
+  for (const f of ["S01", "S03", "S05"]) await addReport(page, f);
+
+  // home: results grouped by position against the report's own range, with words not just colour
+  await expect(page.getByRole("heading", { name: /Outside the range on the report/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Within the range on the report/ })).toBeVisible();
+  await expect(page.getByText("Your latest report, in words")).toBeVisible();
+  await expect(page.getByText("Generated from your confirmed values")).toBeVisible();
+  await expect(page.getByText(/Vitamin D \(25-Hydroxy\) went up from 18.4 to 26.3 ng\/mL since 18 Nov 2025/)).toBeVisible(); // template summary from deterministic facts
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+
+  // trend page
+  await page.getByRole("link", { name: /TSH \(Thyroid Stimulating Hormone\)/ }).first().click();
+  await expect(page.getByRole("heading", { name: "TSH (Thyroid Stimulating Hormone)" })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Line chart of TSH/ })).toBeVisible();
+  await expect(page.getByText("It is within the range printed on your report (0.35–4.94).")).toBeVisible();
+  await expect(page.getByRole("row", { name: /04 Mar 2025.*7.9.*Above range/ })).toBeVisible(); // table alternative to the chart
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+
+  // add a treatment note, then see its marker on the chart
+  await page.getByRole("link", { name: "Add a note to the timeline" }).click();
+  await page.getByLabel("Date").first().fill("2025-08-12");
+  await page.getByLabel("Short note (shown on charts)").first().fill("Dose changed");
+  await page.getByRole("button", { name: "Add to timeline" }).click();
+  await expect(page.getByText("Added to the timeline.")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Lab report/ })).toHaveCount(3);
+  await expectAccessible(page);
+  await page.getByRole("link", { name: /results$/ }).click();
+  await page.getByRole("link", { name: /TSH \(Thyroid Stimulating Hormone\)/ }).first().click();
+  await expect(page.locator("svg.recharts-surface").getByText("Dose changed")).toBeVisible();
+  await expect(page.getByText("Dose changed").first()).toBeVisible();
+
+  // doctor sheet: fixed questions, disclaimer, fits one A4 page
+  await page.getByRole("link", { name: /results$/ }).click();
+  await page.getByRole("link", { name: "Doctor visit sheet" }).click();
+  await page.getByLabel("From").fill("2025-01-01");
+  await page.getByRole("button", { name: "Update the sheet" }).click();
+  await expect(page.getByText("When should I repeat these tests?")).toBeVisible();
+  await expect(page.locator("#sheet").getByText("It is not medical advice")).toBeVisible();
+  await expect(page.locator("#sheet").getByText("Dose changed")).toBeVisible();
+  await expectAccessible(page);
+  await page.emulateMedia({ media: "print" });
+  const pdf = await page.pdf({ format: "A4" });
+  expect((pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length).toBe(1);
+  await page.emulateMedia({ media: "screen" });
+
+  // caregiver: invited by link, sees the data, cannot delete a person
+  await page.getByRole("link", { name: /results$/ }).click();
+  await page.getByRole("link", { name: "Settings" }).click();
+  await page.getByLabel("Their email address").fill(carer);
+  await page.getByRole("button", { name: "Create invitation link" }).click();
+  const link = await page.getByTestId("invite-link").innerText();
+  const other = await (await browser.newContext({ viewport: { width: 360, height: 780 } })).newPage();
+  await signIn(other, carer); // not on the allow-list: allowed in only because of the pending invite
+  await other.getByLabel(/I understand and agree/).check();
+  await other.getByRole("button", { name: "Agree and continue" }).click();
+  await other.goto(link);
+  await other.getByRole("button", { name: "Accept invitation" }).click();
+  await expect(other.getByRole("heading", { name: "Kamala Iyer" })).toBeVisible();
+  await other.getByRole("link", { name: "Settings" }).click();
+  await expect(other.getByText("shared with you")).toBeVisible();
+  await expect(other.getByText("Delete this person")).toHaveCount(0);
+  await other.close();
+
+  // export
+  await page.reload();
+  await expect(page.getByText(carer)).toBeVisible();
+  const download = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Export my data" }).click();
+  const zip = await (await download).path();
+  const { readFileSync } = await import("node:fs");
+  const { unzipSync, strFromU8 } = await import("fflate");
+  const files = unzipSync(new Uint8Array(readFileSync(zip)));
+  expect(Object.keys(files).filter((f) => f.endsWith(".pdf"))).toHaveLength(3);
+  expect(strFromU8(files["results.csv"])).toContain("TSH (Thyroid Stimulating Hormone)");
+  expect(strFromU8(files["events.csv"])).toContain("Dose changed");
+  expect(JSON.parse(strFromU8(files["data.json"])).confirmed_results.length).toBeGreaterThan(15);
+
+  // delete the profile: typed confirmation, and the stored PDFs are really gone
+  const userId = (await admin.auth.admin.listUsers({ perPage: 1000 })).data.users.find((u) => u.email === email)!.id;
+  const { data: org } = await admin.from("organizations").select("id").eq("created_by", userId).single();
+  const { data: profile } = await admin.from("profiles").select("id").eq("org_id", org!.id).single();
+  expect((await admin.storage.from("reports").list(`${org!.id}/${profile!.id}`)).data).toHaveLength(3);
+  await page.getByText("Delete this person").click();
+  await page.getByLabel("Type Kamala Iyer to confirm").fill("wrong");
+  await page.getByRole("button", { name: "Delete Kamala Iyer forever" }).click();
+  await expect(page.getByText("Type the name exactly")).toBeVisible();
+  await page.getByLabel("Type Kamala Iyer to confirm").fill("Kamala Iyer");
+  await page.getByRole("button", { name: "Delete Kamala Iyer forever" }).click();
+  await expect(page.getByRole("heading", { name: "People 0" })).toBeVisible();
+  expect((await admin.storage.from("reports").list(`${org!.id}/${profile!.id}`)).data).toHaveLength(0);
+  expect((await admin.from("reports").select("id").eq("org_id", org!.id)).data).toHaveLength(0);
+
+  // delete the account
+  await page.getByText("Delete my account").first().click();
+  await page.getByLabel("Type DELETE MY ACCOUNT to confirm").fill("delete my account");
+  await page.getByRole("button", { name: "Delete my account forever" }).click();
+  await expect(page).toHaveURL(/\/sign-in/);
+  expect((await admin.auth.admin.listUsers({ perPage: 1000 })).data.users.find((u) => u.email === email)).toBeUndefined();
+  expect(errors).toEqual([]);
+});

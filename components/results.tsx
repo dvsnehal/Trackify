@@ -36,14 +36,12 @@ export function ResultBlock({ s, profileId }: { s: Series; profileId: string }) 
           </p>
         </div>
         {p.comparable && !p.comparator && <Ruler value={p.value!} low={p.refLow} high={p.refHigh} />}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-          <span className="flex items-center gap-3">
-            <PositionTag position={p.position} />
-            {s.direction && <span className="inline-flex items-center gap-1 text-sm text-muted"><Icon name={s.direction} size={16} />{change}</span>}
-          </span>
-          <span className="text-sm text-muted">{formatDate(p.date)}{!s.direction && change ? ` · ${change}` : ""}</span>
-        </div>
-        {range && <p className="mt-1 text-sm text-muted">Range on the report: {range}</p>}
+        <div className="mt-3"><PositionTag position={p.position} /></div>
+        <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">
+          {s.direction && <Icon name={s.direction} size={16} className="shrink-0" />}
+          <span>{change ? `${change} · ` : ""}Latest {formatDate(p.date)}</span>
+        </p>
+        {range && <p className="text-sm text-muted">Range on the report: {range}</p>}
       </Link>
     </li>
   );

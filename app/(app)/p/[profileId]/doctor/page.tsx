@@ -108,7 +108,7 @@ export default async function DoctorSheet({ params, searchParams }: { params: Pr
                           <tr key={p.resultId}>
                             <td className="py-0.5 text-muted">{formatDate(p.date)}</td>
                             <td className="py-0.5 text-right font-bold">{p.comparable ? pointText(p) : `${p.rawValue}${p.rawUnit ? ` ${p.rawUnit}` : ""}`}</td>
-                            <td className="w-[38%] py-0.5 pl-3 text-muted">{p.position === "above" ? "↑ above range" : p.position === "below" ? "↓ below range" : p.position === "within" ? "within range" : ""}</td>
+                            <td className="w-[38%] py-0.5 pl-3 text-muted">{p.position ? `${p.position} range` : ""}</td>
                           </tr>
                         ))}
                       </tbody>

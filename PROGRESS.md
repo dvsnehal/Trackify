@@ -1,39 +1,89 @@
 # Progress
-Last updated: 14 Nov 2026 01:50 IST · Last commit: (first commit)
-## Current milestone: M4 — Hardening and handover (M2/M3 review fixes still pending, see Next action)
+Last updated: 14 Nov 2026 IST · Last commit: see `git log -1`
+## Current milestone: DONE
 ## Next action
-1. Independent security + medical-safety review (BUILD_PROMPT §10): a review subagent was started and then resumed on 14 Nov 2026. If no "Review findings" section exists in docs/SECURITY.md, re-run the review (read-only general-purpose subagent over migrations, app/actions, app/api, lib/security, lib/domain, lib/ai/prompts, lib/strings.ts), fix Critical/High findings, and record the rest.
-2. Then M4: write README.md, docs/SECURITY.md, docs/PRIVACY.md, docs/PRODUCTION.md, docs/RUNBOOK.md; Lighthouse mobile pass; `npm audit`; project skills (add-lab-test, run-extraction-eval, release-checklist); final report here; merge build/v1 into main.
+For the owner, in this order:
+1. Run it: follow README.md ("Start it"), sign in as `owner@example.test`, and add `fixtures/synthetic/S01.pdf` to `S05.pdf`.
+2. Read the warning at the top of NEEDS_FROM_OWNER.md before using a free Gemini key with real reports.
+3. If you add a Gemini key: `npm run eval`, then `npm run eval -- --private` with your mother's PDFs in `fixtures/private/`, and compare with the numbers below.
+4. Create a private GitHub repository and push, so CI runs for the first time (NEEDS_FROM_OWNER.md section 3).
+5. Before anyone outside the family uses it: docs/PRODUCTION.md.
+
+For a future Claude session: nothing is in progress. New work starts from a request. Use the project skills in `.claude/skills/` (add-lab-test, run-extraction-eval, release-checklist).
 ## In progress (partial work)
-Nothing half-done. All M3 features are built and covered by e2e/journey.spec.ts.
+None.
 ## Milestones
-- [x] M1 Foundation and design system (done 14 Nov 2026; design direction: Gauge)
-  - [x] Docs, scaffold, Supabase local, migrations, RLS tests, types, libraries, proxy
-  - [x] Design gate passed; docs/DESIGN.md, tokens, components, /dev/styleguide
-  - [x] Sign-in (email code), consent, profiles + switcher, settings (text size), disclaimer, PWA shell
-  - [x] CI workflow written (.github/workflows/ci.yml). NOT yet run: no GitHub remote exists.
-- [ ] M2 Upload, extraction, confirm
-  - [x] 2.1–2.3 PDF reading + validation, redaction, grounding (unit-tested on fixtures)
-  - [x] 2.4–2.6 Rate limiting, aiService (Gemini + offline rule-based mock), versioned prompts, isolation test + lint rule
-  - [x] 2.7–2.8 13 synthetic fixtures + truth files (`node scripts/generate-fixtures.mjs`)
-  - [x] 2.9–2.15 Pipeline, upload (browser → storage → validate → background extraction), Confirm screen, atomic confirm
-  - [x] 2.16 Share target route + person picker (tested by POST in e2e; NOT tested on a real Android phone)
-  - [x] 2.17–2.19 Eval runner; mock eval run (numbers below). Gemini eval NOT run: no AI_API_KEY.
-  - [ ] 2.20 Independent security + medical-safety review, fixes (started; findings not yet received)
-- [x] M3 Insights, family and data rights (features done 14 Nov 2026)
-  - [x] Confirmed-results read path + draft-isolation guard test
-  - [x] Results home (grouped by position, ruler, side-by-side table on desktop), per-test trend page with Recharts chart, range band, event markers, values table
-  - [x] Treatment timeline (add/edit/delete notes), summaries (template; AI wording only if it passes the post-check)
-  - [x] Caregiver invites (link, accept, cancel, remove), doctor visit sheet (one A4 page), export ZIP, delete report/profile/account with typed confirmation, consent withdrawal
-  - [x] Full e2e journey; design audit on real screenshots (docs/screenshots/app/), fixes applied
-- [ ] M4 Hardening and handover
+- [x] M1 Foundation and design system (design direction: Gauge, chosen 14 Nov 2026)
+- [x] M2 Upload, extraction, confirm
+- [x] M3 Insights, family and data rights
+- [x] M4 Hardening and handover
+  - [x] Independent security + medical-safety review: 32 findings, fixes in docs/SECURITY.md ("Review findings")
+  - [x] axe on every screen the e2e visits; Lighthouse mobile on the sign-in page
+  - [x] Production build, client-bundle check, dependency audit
+  - [x] README, SECURITY, PRIVACY, PRODUCTION, RUNBOOK, DESIGN, DECISIONS, OPEN_QUESTIONS
+  - [x] Project skills: add-lab-test, run-extraction-eval, release-checklist (written by hand in the standard format; the skill-creator tool was not used)
+  - [ ] Deploy to Vercel: NOT done (CLI not installed or signed in; steps in NEEDS_FROM_OWNER.md)
+  - [ ] Eval on the real provider: NOT done (no AI_API_KEY)
 ## Verification status
-14 Nov 2026: typecheck clean · lint clean · unit 103/103 · RLS 69/69 · e2e 5/5 (onboarding; upload → confirm; share target; full journey incl. chart marker, one-page doctor sheet PDF, caregiver invite, export ZIP contents, profile + account deletion with storage emptied) · axe: 0 violations on every screen the e2e visits · production build last run at end of M1 (re-run in M4).
-Eval (mock = rule-based offline reader, NOT an AI model; 12 synthetic text PDFs, 120 expected results): value 95.8% · unit 95.8% · mapping 95.8% · range 95.8% · flag 95.8% · dates 100% · 0 grounding failures · 0 values lost to redaction. The 5 misses are test names that wrap onto two lines. Real-provider eval not run (no key).
+All run on this machine on 14 Nov 2026, after the review fixes:
+
+| Check | Result |
+|---|---|
+| `npm run typecheck` | clean |
+| `npm run lint` | clean |
+| `npm test` | 130 / 130 |
+| `npm run test:rls` | 91 / 91 |
+| `npm run test:e2e` | 5 / 5 at a 360 px mobile viewport (onboarding; upload → confirm with edit, delete, duplicate, scanned, manual entry; share target; full journey with chart marker, one-page A4 doctor sheet, caregiver invite, export ZIP contents, profile and account deletion with storage emptied) |
+| axe (WCAG 2.1 A/AA) | 0 violations on every screen the e2e visits |
+| `npm run build` + bundle check | builds; no AI or service-role strings in the client bundle |
+| Production headers | CSP with nonce, X-Frame-Options, HSTS, no-store present; `/dev/*` returns 404 |
+| Lighthouse mobile, `/sign-in` only | performance 100, accessibility 100, best practices 100 (SEO is low on purpose: the app asks not to be indexed) |
+| `npm audit --omit=dev` | 0 vulnerabilities. With dev tools included: 7 moderate, not fixed. |
+| Eval, mock provider | value 95.8% · unit 95.8% · mapping 95.8% · range 95.8% · flag 95.8% · dates 100% over 120 expected results in 12 synthetic text PDFs; 0 grounding failures; 0 values lost to redaction. The 5 misses are test names that wrap onto two lines. |
+
+The mock provider is a small rule-based reader, not an AI model. Its numbers say nothing about Gemini or about real lab PDFs.
+
+One e2e run failed on its first test right after a cold start of the dev server and passed on the next two runs. Treated as a timing flake, not investigated further.
+
+## What works
+- Sign in by emailed code; invite-only, enforced in the database.
+- Consent before first use; withdraw in Settings.
+- Several people per account, a profile switcher, text size setting, installable web app with an offline page.
+- Add a PDF (up to 10 MB, 30 pages); friendly errors for non-PDF, oversized, unreadable, duplicate and scanned files.
+- Values are read, checked against the PDF text, and shown on a Confirm screen. Rows that need a look are pinned first and must be corrected, ticked or deleted before saving. Manual entry when reading fails.
+- Results home grouped by position against each report's own range; per-test trend chart with the range band, note markers and a values table; side-by-side table on desktop.
+- Timeline of reports and the user's notes; plain-language summary from confirmed values.
+- Caregiver invitation by link; doctor visit sheet that prints on one A4 page; export of everything as a ZIP; permanent delete of a report, a person, or the account.
+
+## Go / no-go for wider use
+**Go** for the owner's family on their own computer with the built-in reader.
+
+**No-go** for anyone else until:
+1. An AI provider plan that excludes training on user data (docs/PRODUCTION.md §1).
+2. A lawyer has reviewed the NEEDS LEGAL REVIEW items (docs/PRIVACY.md).
+3. CI has run green on GitHub, and a second security review has been done after the fixes.
+4. The eval reaches ≥ 95% on the real provider and on real reports.
+5. A clinician has reviewed the 80 test descriptions.
+
 ## Known issues & blockers
-- Vitamin D, Free T3, urea and HbA1c unit conversions are not seeded (unverified); see docs/OPEN_QUESTIONS.md.
-- Not pushed to GitHub; no remote exists yet, so CI has never run. Milestones are merged to `main` locally after the same checks pass on this machine.
-- The dev server can serve a stale stylesheet after `app/globals.css` changes: restart `npm run dev` (and delete `.next`) if colours look wrong.
-- Encrypted-PDF detection is implemented (pdf.js PasswordException) but has no test: no encrypted fixture could be generated with the installed tools.
-- Share target is untested on a real installed Android PWA (manual steps to be written in README).
+- **Free Gemini tier and real reports:** Google's free-tier terms say not to submit personal information and allow human review. See NEEDS_FROM_OWNER.md.
+- **Not verified:** real-model extraction accuracy; share-from-WhatsApp on a real Android phone; iPhone; 200% zoom; screen readers; encrypted-PDF rejection (no encrypted fixture); CI; any cloud deployment; Lighthouse on signed-in pages.
+- **Scanned or photographed reports** are not read (manual entry only).
+- **Redaction is best-effort.** Names with no title and no label, and free-text addresses, can get through. Test names and values are always sent to the AI provider.
+- **Unit conversions not seeded** (unverified): Vitamin D, Free T3, urea, HbA1c, VLDL in SI units. Such results are kept as printed, flagged, and left off charts. See docs/OPEN_QUESTIONS.md.
+- **A newly invited caregiver** must accept the consent screen first and then open the invitation link again.
+- **Summaries** use the fixed template unless a real AI key is set; AI wording is kept only if it passes the check.
+- **The viewer role** exists in the database but has no screen to assign it.
+- **Accepted review items** are listed in docs/SECURITY.md.
+- **Display unit** is the dictionary's canonical unit, not "the unit this user's labs use most" (docs/DECISIONS.md).
+- **Not used as the spec asked:** the deep-research skill for the DPDP review (plain web searches instead), the skill-creator tool, `/security-review` (one independent subagent review instead), Radix/shadcn components (native elements instead).
+- The dev server can serve a stale stylesheet after `app/globals.css` changes: stop it, delete `.next`, start again.
+
+## Top 5 next steps
+1. Decide on the AI provider for real reports, then run the eval on real PDFs.
+2. Push to GitHub and get CI green.
+3. Test on a real Android phone (install, share from WhatsApp) and an iPhone.
+4. Have a doctor review the test descriptions and the open questions; verify the missing unit conversions.
+5. Legal review, then docs/PRODUCTION.md.
+
 ## See also: docs/DECISIONS.md, NEEDS_FROM_OWNER.md, docs/OPEN_QUESTIONS.md

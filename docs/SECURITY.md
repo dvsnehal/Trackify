@@ -10,7 +10,7 @@ Everything derived from a report (PDF, extracted text, results, summaries, timel
 
 | Control | Where | Verified by |
 |---|---|---|
-| Row Level Security on every table, per-operation policies | `supabase/migrations/*_rls.sql` | `npm run test:rls` (69 assertions, incl. "RLS enabled on every public table") |
+| Row Level Security on every table, per-operation policies | `supabase/migrations/*_rls.sql` | `npm run test:rls` (91 assertions, incl. "RLS enabled on every public table") |
 | Access path `auth.uid()` → `organization_members` → org → profile → data | helper functions `org_role`, `is_org_member`, `can_write_org`, `is_org_owner` | RLS tests: user A against user B on every table |
 | Roles: owner, caregiver, viewer | policies; viewer is in the data model but has no UI yet | RLS tests |
 | `anon` has no table or function access | `*_lockdown.sql` | RLS tests |
@@ -22,7 +22,7 @@ Everything derived from a report (PDF, extracted text, results, summaries, timel
 | A value that failed grounding cannot be confirmed unless the user acted on it | `confirm_report()` | RLS test; e2e |
 | Only `lib/ai/aiService.ts` talks to an AI provider | ESLint rule; `lib/ai/isolation.test.ts` | unit test, lint |
 | No AI key or service-role key in the browser bundle | `scripts/check-bundle.mjs` | CI step; run locally at end of M1 |
-| Service role used only for: rate limiter, shared alias cache, account deletion | `lib/supabase/admin.ts` and its four call sites | code review |
+| Service role used only for: rate limiter, shared alias cache, writing summary text (clients may not), account deletion | `lib/supabase/admin.ts` and its call sites | code review |
 | Input validation with zod at every server action and route | `app/actions/*`, `app/api/*` | code review |
 | File validation: `%PDF-` magic bytes, ≤ 10 MB, ≤ 30 pages, encrypted and unreadable files rejected | `lib/pdf/extract.ts` | unit tests (encrypted case untested) |
 | Best-effort redaction before any AI call | `lib/security/redaction.ts` | unit tests on all fixtures |

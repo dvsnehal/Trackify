@@ -18,7 +18,9 @@ Next.js 16 differs from older versions: read the relevant guide in `node_modules
 | `npm run test:e2e` | Playwright (mobile viewport) |
 | `npm run eval` | extraction eval (`-- --mock` for the mock provider) |
 
-Local mail (magic links / codes): http://127.0.0.1:54324. Studio: http://127.0.0.1:54323.
+Local mail (sign-in codes): http://127.0.0.1:54324. Studio: http://127.0.0.1:54323. `npm run test:e2e` and `node scripts/demo.mjs` need `npm run dev` running. After editing `app/globals.css`, restart the dev server (delete `.next`) if styles look stale.
+
+Project skills: `.claude/skills/add-lab-test`, `run-extraction-eval`, `release-checklist`.
 
 ## Folder map
 `app/` routes (`(auth)`, `(app)`, `api`, `dev`) · `components/` · `lib/ai` (only place that talks to an AI provider) · `lib/pdf` · `lib/normalize` · `lib/domain` (pure) · `lib/supabase` · `lib/security` · `lib/strings.ts` (all UI copy) · `supabase/migrations` · `supabase/tests` · `fixtures/synthetic` (committed) · `fixtures/private` (gitignored, never touch contents) · `scripts/` · `docs/`.
@@ -46,12 +48,13 @@ Local mail (magic links / codes): http://127.0.0.1:54324. Studio: http://127.0.0
 ### Security and privacy (§6)
 - All report content is sensitive personal data (DPDP Act 2023).
 - RLS on every table, no exceptions, per-operation policies, with automated cross-tenant tests. Access flows `auth.uid()` → `organization_members` → `organizations` → `profiles` → data.
-- `service_role` only in server code that truly needs it (rate limiter, shared alias cache, account deletion). Never in the browser, never for user-initiated reads.
+- `service_role` only in server code that truly needs it (rate limiter, shared alias cache, summary text, account deletion). Never in the browser, never for user-initiated reads.
 - Private storage bucket only; signed URLs ≤ 5 minutes.
 - No health data in logs, errors, analytics, or AI telemetry. Use `lib/security/log.ts`.
 - AI keys server-only. Only `lib/ai/aiService.ts` may call a provider.
 - zod at every boundary. Never `dangerouslySetInnerHTML` with user or AI content.
 - `audit_log` row for sensitive actions; never store values in it.
+- The database enforces integrity, not just the app: only `confirm_report()` can confirm, confirmed reports are frozen, clients cannot write summaries. Keep it that way when adding tables.
 - Hard gate: while `AI_PROVIDER_DATA_TRAINING=possible`, `ALLOW_NON_FAMILY_SIGNUPS` must stay `false` (sign-up is allow-list / invite only, enforced by a database trigger).
 - Real reports live only in `fixtures/private/` or the running app. Never in commits, issues, docs, snapshots, or logs.
 - Never run destructive commands against any cloud database. Never delete or overwrite anything outside this repo.

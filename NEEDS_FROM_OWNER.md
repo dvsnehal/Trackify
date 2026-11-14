@@ -38,6 +38,15 @@ Not done for you, because the build must never create accounts or sign in on you
 2. **GitHub**: create a private repository and push this folder to it. CI then runs on every push.
 3. **Vercel**: create a free Hobby account at https://vercel.com, import the GitHub repository, and add every variable from `.env.example`. Hobby is for personal, non-commercial use only.
 
-## 4. Decisions that need a lawyer
+## 4. Settings to copy when you create the cloud Supabase project
+
+In the Supabase dashboard, under Authentication:
+
+- **Confirm email: ON.** This matters for security: with it off, someone could register an invited address before its owner does.
+- Email code (OTP) expiry: 600 seconds.
+- Email templates "Magic Link" and "Confirm signup": paste the contents of `supabase/templates/code.html` into both.
+- Site URL and redirect URL: your real address, ending in `/auth/confirm` for the redirect.
+
+## 5. Decisions that need a lawyer
 
 Everything marked **NEEDS LEGAL REVIEW** in `docs/PRIVACY.md`.

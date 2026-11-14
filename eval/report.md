@@ -1,6 +1,6 @@
 # Extraction eval
 
-- Run: 2026-11-14 04:05 UTC
+- Run: 2026-11-14 12:16 UTC
 - Provider: mock (rule-based offline reader, rules-v1)
 - Fixtures: fixtures/synthetic (13 PDFs, 12 read as text reports)
 - The mock provider is a small rule-based reader, not an AI model. These numbers measure that reader plus the deterministic pipeline (dictionary mapping, parsing, grounding) on tidy synthetic layouts. They say nothing about how a real model performs, or about real lab PDFs.

@@ -44,6 +44,14 @@ describe("redaction (best-effort)", () => {
   });
   it("removes the profile's name even without a label", () =>
     expect(redact("Report for SUNITA RAO, 61", ["Sunita Rao"])).toBe("Report for [removed] [removed], 61"));
+  it.each([
+    ["Patient : Mrs. SUNITA RAO", "SUNITA"], ["Name   SUNITA RAO   Age 61", "SUNITA"], ["Mrs. SUNITA RAO (61Y/F)", "SUNITA"],
+    ["DOB : 12/03/1965", "1965"], ["S/O : RAMESH RAO", "RAMESH"], ["UHID.MR123456", "MR123456"], ["Ph 080-26543210", "26543210"],
+    ["+91 98 4500 1234", "4500"], ["Aadhaar 1234 5678 9012", "5678"], ["Collected at: 14 Lake View Road", "Lake"],
+    ["Address : 14, Lake View Road\nMysuru 570001", "Mysuru"],
+  ])("removes %s", (line, secret) => expect(redact(line)).not.toContain(secret));
+  it("does not mistake a results row of three 4-digit numbers for an ID", () =>
+    expect(redact("Total Leucocyte Count   4200 2000 7000")).toContain("4200 2000 7000"));
   it("removes a bare phone number but not a result", () => {
     expect(redact("Call 9820012345 for queries")).toBe("Call [removed] for queries");
     expect(redact("Platelet Count 150000 /cumm")).toContain("150000");
@@ -81,9 +89,29 @@ describe("grounding", () => {
     expect(isGrounded("3", pages)).toBe(false);
   });
   it("rejects an invented value", () => expect(isGrounded("21.4", pages)).toBe(false));
-  it("respects the page the model named", () => {
+  it("respects the page the model named, and a page that does not exist fails", () => {
     expect(isGrounded("3.8", pages, 2)).toBe(true);
     expect(isGrounded("3.8", pages, 1)).toBe(false);
+    expect(isGrounded("3.8", pages, 9)).toBe(false);
+  });
+  const page = ["Reported On : 10/01/2026 10:45   Page 1 of 2\nAge : 58 Y\nHaemoglobin   13.5   g/dL   12.0 - 15.0\nHBsAg   Non Reactive   Non Reactive\nAnti HCV   Reactive   Non Reactive\nhs-CRP   < 0.15   mg/L   < 1.0"];
+  it("the value must be on its own test's line", () => {
+    expect(isGrounded("13.5", page, 1, "Haemoglobin", "12.0 - 15.0")).toBe(true);
+    for (const stray of ["10", "58", "45", "2026", "1", "2"]) expect(isGrounded(stray, page, 1, "Haemoglobin", "12.0 - 15.0"), stray).toBe(false);
+  });
+  it("a number that only appears in the range column is not the value", () => {
+    expect(isGrounded("12.0", page, 1, "Haemoglobin", "12.0 - 15.0")).toBe(false);
+    expect(isGrounded("15.0", page, 1, "Haemoglobin", "12.0 - 15.0")).toBe(false);
+  });
+  it("does not flip a qualitative result", () => {
+    expect(isGrounded("Reactive", page, 1, "HBsAg", "Non Reactive")).toBe(false);
+    expect(isGrounded("Non Reactive", page, 1, "HBsAg", "Non Reactive")).toBe(true);
+    expect(isGrounded("Reactive", page, 1, "Anti HCV", "Non Reactive")).toBe(true);
+    expect(isGrounded("Non Reactive", page, 1, "Anti HCV", "Non Reactive")).toBe(false);
+  });
+  it("does not drop a comparator", () => {
+    expect(isGrounded("0.15", page, 1, "hs-CRP", "< 1.0")).toBe(false);
+    expect(isGrounded("<0.15", page, 1, "hs-CRP", "< 1.0")).toBe(true);
   });
 });
 
@@ -96,7 +124,7 @@ describe("pipeline", () => {
     conversions: new Map([["g", [{ from_unit: "mmol/l", factor: 1 / 0.0555, offset: 0 }]]]),
   };
   const row = (o: object) => ({ name: "Haemoglobin", value: "12.4", unit: "g/dL", reference_range: "12.0 - 15.0", flag: null, section: null, page: 1, ...o });
-  const pages = ["Haemoglobin 12.4 g/dL 12.0 - 15.0\nFasting Blood Sugar 5.8 mmol/L 3.9 - 5.5\nSerum Copper 104\nHaemoglobim 12.4"];
+  const pages = ["Haemoglobin 12.4 g/dL 12.0 - 15.0\nFasting Blood Sugar 5.8 mmol/L 3.9 - 5.5\nSerum Copper 104 µg/dL\nHaemoglobim 12.4 g/dL 12.0 - 15.0"];
 
   it("maps, parses and grounds a clean row with nothing to flag", () => {
     const [r] = buildDraftRows([row({})], pages, dict);
@@ -110,7 +138,8 @@ describe("pipeline", () => {
     const rows = buildDraftRows([row({ value: "21.4" }), row({ name: "Serum Copper", value: "104", unit: "µg/dL" }), row({ unit: "stones" })], pages, dict);
     expect(rows[0]).toMatchObject({ grounding_ok: false, attention: ["ungrounded"] });
     expect(rows[1]).toMatchObject({ test_id: null, attention: ["unmapped"], value_canonical: 104 });
-    expect(rows[2]).toMatchObject({ attention: ["unit_unknown"], value_canonical: null, value_numeric: 12.4 });
+    expect(rows[2]).toMatchObject({ value_canonical: null, value_numeric: 12.4 });
+    expect(rows[2].attention).toContain("unit_unknown");
   });
   it("a fuzzy or AI match is applied but flagged for the user", () => {
     expect(buildDraftRows([row({ name: "Haemoglobim" })], pages, dict)[0]).toMatchObject({ test_id: "h", attention: ["low_confidence"] });
@@ -118,6 +147,22 @@ describe("pipeline", () => {
   });
   it("asks the AI only about names the dictionary cannot resolve", () =>
     expect(unknownNames([row({}), row({ name: "Serum Copper" }), row({ name: "Serum Copper" })], dict)).toEqual(["Serum Copper"]));
+  it("does not apply a blood-test alias under a urine heading", () => {
+    const d: Dictionary = { ...dict, aliases: new Map([...dict.aliases, ["creatinine", "h"]]) };
+    const [u] = buildDraftRows([row({ name: "Creatinine", value: "85", unit: "mg/dL", reference_range: null, section: "URINE EXAMINATION" })], ["URINE EXAMINATION\nCreatinine 85 mg/dL"], d);
+    expect(u).toMatchObject({ test_id: null, attention: ["unmapped"] });
+  });
+  it("flags a range or unit the page does not print (possibly supplied by the model)", () => {
+    const [x] = buildDraftRows([row({ reference_range: "13.0 - 17.0" })], pages, dict);
+    expect(x.attention).toContain("low_confidence");
+    const [y] = buildDraftRows([row({ unit: "g/L" })], pages, dict);
+    expect(y.attention).toContain("low_confidence");
+  });
+  it("a decimal comma is not read as a number", () => {
+    expect(normaliseValue({ value: "5,6", unit: "g/dL", range: null }, hb, []).value_numeric).toBeNull();
+    expect(normaliseValue({ value: "1,50,000", unit: null, range: null }, null, []).value_numeric).toBe(150000);
+    expect(normaliseValue({ value: "11,400", unit: null, range: null }, null, []).value_numeric).toBe(11400);
+  });
   it("keeps qualitative results as text", () =>
     expect(normaliseValue({ value: "Negative", unit: null, range: "Negative" }, null, [])).toMatchObject({ value_numeric: null, value_text: "Negative", value_canonical: null }));
 });

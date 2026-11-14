@@ -9,10 +9,10 @@ import { DISCLAIMER } from "@/lib/strings";
 
 export const maxDuration = 120;
 
-// A cell starting with = + @ (or - before a non-digit) would be run as a formula by a spreadsheet.
+// A cell starting with = + - @ (unless it is a plain number) would be run as a formula by a spreadsheet.
 function cell(v: unknown): string {
   let s = v === null || v === undefined ? "" : String(v);
-  if (/^[=+@]|^-(?!\d)/.test(s)) s = `'${s}`;
+  if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = `'${s}`;
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 const csv = (header: string[], rows: unknown[][]) => [header, ...rows].map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n";

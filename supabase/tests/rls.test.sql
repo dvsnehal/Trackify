@@ -1,7 +1,7 @@
 -- Cross-tenant isolation (BUILD_PROMPT §6). User A must not read, change or delete anything of B's.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(69);
+select plan(91);
 
 -- ---------- fixtures (as postgres) ----------
 select throws_ok(
@@ -115,13 +115,11 @@ update public.profiles set display_name = 'hacked' where id = (select prof_b fro
 update public.reports set lab_name = 'hacked' where id = (select rep_b from ids);
 update public.test_results set value_raw = '999' where profile_id = (select prof_b from ids);
 update public.treatment_events set label = 'hacked' where profile_id = (select prof_b from ids);
-update public.report_summaries set text = 'hacked' where report_id = (select rep_b from ids);
 update public.report_texts set raw_text = 'hacked' where report_id = (select rep_b from ids);
 update public.organizations set name = 'hacked' where id = (select org_b from ids);
 update public.consents set withdrawn_at = now() where user_id = 'bbbbbbbb-0000-0000-0000-000000000001';
 delete from public.test_results where profile_id = (select prof_b from ids);
 delete from public.treatment_events where profile_id = (select prof_b from ids);
-delete from public.report_summaries where report_id = (select rep_b from ids);
 delete from public.report_texts where report_id = (select rep_b from ids);
 delete from public.extraction_runs where report_id = (select rep_b from ids);
 delete from public.reports where id = (select rep_b from ids);
@@ -130,6 +128,23 @@ delete from public.organization_members where org_id = (select org_b from ids);
 delete from public.organizations where id = (select org_b from ids);
 delete from public.caregiver_invites where org_id = (select org_b from ids);
 -- storage deletes go through the Storage API only (storage.protect_delete blocks SQL deletes); covered by the app tests
+
+-- Review hardening: integrity rules a client cannot skip by calling the database directly
+select throws_ok($$update public.report_summaries set text = 'take iron' where report_id = (select rep_a from ids)$$, '42501', null, 'summary text cannot be written by a client');
+select throws_ok($$delete from public.report_summaries where report_id = (select rep_a from ids)$$, '42501', null, 'summaries cannot be deleted by a client');
+select throws_ok($$update public.test_results set status = 'confirmed' where report_id = (select rep_a_draft from ids) and status = 'draft'$$, 'P0001', 'status_not_allowed', 'a client cannot mark a result confirmed by hand');
+select throws_ok($$update public.reports set status = 'confirmed' where id = (select rep_a_draft from ids)$$, 'P0001', 'status_not_allowed', 'a client cannot mark a report confirmed by hand');
+select throws_ok($$insert into public.test_results (report_id, profile_id, original_name, value_raw, status) select rep_a_draft, prof_a, 'x', '1', 'confirmed' from ids$$, 'P0001', 'status_not_allowed', 'a client cannot insert a confirmed result');
+select throws_ok($$update public.test_results set value_raw = '99' where report_id = (select rep_a from ids)$$, 'P0001', 'report_is_confirmed', 'values on a confirmed report cannot be edited');
+select throws_ok($$insert into public.test_results (report_id, profile_id, original_name, value_raw) select rep_a, prof_a, 'x', '1' from ids$$, 'P0001', 'report_is_confirmed', 'rows cannot be added to a confirmed report');
+select throws_ok($$update public.reports set report_date = date '2020-01-01' where id = (select rep_a from ids)$$, 'P0001', 'report_is_confirmed', 'the date of a confirmed report cannot be changed');
+select throws_ok($$insert into public.reports (org_id, profile_id, file_path, file_sha256, status) select org_a, prof_a, 'x', 'z', 'confirmed' from ids$$, 'P0001', 'status_not_allowed', 'a client cannot insert a confirmed report');
+select throws_ok($$update public.consents set accepted_at = now() where user_id = 'aaaaaaaa-0000-0000-0000-000000000001'$$, '42501', null, 'a consent record cannot be rewritten');
+select lives_ok($$update public.consents set withdrawn_at = now() where user_id = 'aaaaaaaa-0000-0000-0000-000000000001'$$, 'consent can be withdrawn');
+select throws_ok($$update public.consents set withdrawn_at = null where user_id = 'aaaaaaaa-0000-0000-0000-000000000001'$$, 'P0001', 'consent_already_withdrawn', 'a withdrawal cannot be undone');
+select throws_ok($$insert into public.caregiver_invites (org_id, email, token_hash, expires_at, invited_by) select org_a, 'long@t.test', 'h-long', now() + interval '90 days', 'aaaaaaaa-0000-0000-0000-000000000001' from ids$$, 'P0001', 'invite_not_allowed', 'an invite cannot last longer than 7 days');
+select is(public.profile_org((select prof_b from ids)), null, 'the helper does not reveal another organisation''s id');
+select throws_ok('truncate public.treatment_events', '42501', null, 'a client cannot truncate');
 
 -- Drafts never reach the confirmed view (§5.8)
 select is((select count(*)::int from public.confirmed_results), 1, 'only confirmed results on confirmed reports are visible in confirmed_results');
@@ -155,7 +170,35 @@ select is((select withdrawn_at from public.consents where user_id = 'bbbbbbbb-00
 select is((select count(*)::int from public.caregiver_invites where org_id = (select org_b from ids)), 1, 'B invite still exists');
 select is((select count(*)::int from storage.objects where name like (select org_b from ids) || '/%'), 1, 'B file still exists');
 
+-- an attention row (not only an ungrounded one) blocks confirm until someone acts on it (§8.3)
+insert into public.reports (id, org_id, profile_id, file_path, file_sha256, status, report_date)
+select 'a3000000-0000-0000-0000-00000000000a', org_a, prof_a, 'y', 'sha-a3', 'needs_review', date '2026-03-01' from ids;
+insert into public.test_results (report_id, profile_id, original_name, value_raw, grounding_ok, attention)
+select 'a3000000-0000-0000-0000-00000000000a', prof_a, 'Odd', '5', true, '{low_confidence}' from ids;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","email":"a@t.test","role":"authenticated"}', true);
+select throws_ok($$select public.confirm_report('a3000000-0000-0000-0000-00000000000a')$$, 'P0001', 'unresolved_rows', 'a low-confidence row cannot be confirmed untouched');
+reset role;
+
+-- passwords are blanked, so one can never be used to sign in (the app signs in by emailed code only)
+insert into public.signup_allowlist (email) values ('pw@t.test');
+insert into auth.users (id, email, encrypted_password, instance_id, aud, role) values ('ffffffff-0000-0000-0000-000000000001', 'pw@t.test', 'secret-hash', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated');
+select is((select encrypted_password from auth.users where id = 'ffffffff-0000-0000-0000-000000000001'), '', 'a password given at sign-up is not stored');
+update auth.users set encrypted_password = 'secret-hash' where id = 'ffffffff-0000-0000-0000-000000000001';
+select is((select encrypted_password from auth.users where id = 'ffffffff-0000-0000-0000-000000000001'), '', 'a password set later is not stored');
+
 -- ---------- roles inside A's organisation ----------
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"dddddddd-0000-0000-0000-000000000001","email":"carer@t.test","role":"authenticated"}', true);
+select throws_ok($$update public.profiles set org_id = (select id from public.organizations where created_by = 'dddddddd-0000-0000-0000-000000000001') where id = (select prof_a from ids)$$, 'P0001', 'column_not_updatable', 'a caregiver cannot move a person into their own organisation');
+select is((select count(*)::int from public.organization_members where org_id = (select org_a from ids) and role = 'owner'), 1, 'the owner membership is intact');
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"cccccccc-0000-0000-0000-000000000001","email":"viewer@t.test","role":"authenticated"}', true);
+select throws_ok($$insert into public.audit_log (org_id, actor_user_id, action, entity_type) select org_a, 'cccccccc-0000-0000-0000-000000000001', 'report_deleted', 'report' from ids$$, '42501', null, 'a viewer cannot add audit rows');
+select throws_ok($$select public.confirm_report((select 'a3000000-0000-0000-0000-00000000000a'::uuid))$$, 'P0001', 'report_not_confirmable', 'a viewer cannot confirm a report');
+reset role;
+
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"cccccccc-0000-0000-0000-000000000001","email":"viewer@t.test","role":"authenticated"}', true);
 select is((select count(*)::int from public.profiles where id = (select prof_a from ids)), 1, 'viewer can read the profile');

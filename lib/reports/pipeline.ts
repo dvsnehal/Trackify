@@ -1,5 +1,5 @@
 import type { ExtractedResult } from "@/lib/ai/schemas";
-import { isGrounded } from "@/lib/domain/grounding";
+import { groundValue, textIsPrinted } from "@/lib/domain/grounding";
 import { lookupAlias, normalizeAlias, type AliasMap } from "@/lib/normalize/alias";
 import { toCanonical, type Conversion } from "@/lib/normalize/units";
 import { parseRange, parseValue } from "@/lib/normalize/values";
@@ -57,6 +57,10 @@ export function normaliseValue(
   return { value_numeric: v.numeric, comparator: v.comparator, value_text: null, value_canonical: conv.value, unit_canonical: conv.unit, ref_low: lo, ref_high: hi, unitKnown: true };
 }
 
+// Blood-test aliases must not be applied to another kind of sample: "Protein", "Creatinine" or
+// "RBC" under a urine heading are different tests with different scales.
+const OTHER_SAMPLE = /\b(urine|urinary|csf|fluid|stool|semen|sputum|24\s*h(ou)?r?s?|spot)\b/i;
+
 export function buildDraftRows(
   extracted: ExtractedResult[], pages: string[], dict: Dictionary,
   aiMapped: Map<string, string | null> = new Map(), // normalised name -> test id chosen by the AI (unverified)
@@ -71,11 +75,21 @@ export function buildDraftRows(
       testId = aiMapped.get(normalizeAlias(r.name)) ?? null;
       attention.push(testId ? "low_confidence" : "unmapped");
     }
-    const test = testId ? dict.tests.get(testId) ?? null : null;
+    let test = testId ? dict.tests.get(testId) ?? null : null;
+    if (test && OTHER_SAMPLE.test(`${r.section ?? ""} ${r.name}`) && !test.slug.startsWith("urine_")) {
+      test = null;
+      attention.length = 0;
+      attention.push("unmapped");
+    }
     const n = normaliseValue({ value: r.value, unit: r.unit, range: r.reference_range }, test, test ? dict.conversions.get(test.id) ?? [] : []);
     if (!n.unitKnown) attention.push("unit_unknown");
-    const grounded = isGrounded(r.value, pages, r.page);
+    const grounded = groundValue(r.value, pages, { page: r.page, name: r.name, rangeText: r.reference_range }).ok;
     if (!grounded) attention.unshift("ungrounded");
+    // a numeric test with a value we could not read as a number, or a unit/range that is not
+    // printed on the page (possibly supplied by the model): ask the person to look
+    const unreadable = test?.value_type === "numeric" && n.value_numeric === null;
+    const notPrinted = !textIsPrinted(r.reference_range, pages, r.page) || (r.unit !== null && !textIsPrinted(r.unit, pages, r.page));
+    if ((unreadable || notPrinted) && !attention.includes("low_confidence")) attention.push("low_confidence");
     const { unitKnown: _u, ...values } = n;
     return {
       test_id: test?.id ?? null, original_name: r.name, section: r.section, sort_order: i, value_raw: r.value, unit_raw: r.unit,

@@ -126,7 +126,7 @@ export async function saveConfirmScreen(_prev: FormState, data: FormData): Promi
     const { unitKnown: _u, ...values } = n;
     const { error } = await supabase.from("test_results").update({
       ...values, test_id: testId, value_raw: value.data, unit_raw: unit.data || null, ref_text: range.data || null, attention,
-      grounding_ok: isGrounded(value.data, pages),
+      grounding_ok: isGrounded(value.data, pages, null, row.original_name),
       edited_by_user: true, // the person has looked at this row: it no longer blocks saving
       original_ai_value: changed && value.data !== row.value_raw ? row.original_ai_value ?? row.value_raw : row.original_ai_value,
     }).eq("id", row.id);
@@ -157,7 +157,7 @@ export async function saveConfirmScreen(_prev: FormState, data: FormData): Promi
     const { error } = await supabase.from("test_results").insert({
       ...values, report_id: report.id, profile_id: report.profile_id, test_id: testId, original_name: added.data.name,
       value_raw: added.data.value, unit_raw: added.data.unit || null, ref_text: added.data.range || null,
-      sort_order: (rows?.length ?? 0) + 1000, grounding_ok: isGrounded(added.data.value, pages), edited_by_user: true,
+      sort_order: (rows?.length ?? 0) + 1000, grounding_ok: isGrounded(added.data.value, pages, null, added.data.name), edited_by_user: true,
       attention: [...(!test ? ["unmapped"] : []), ...(!unitKnown ? ["unit_unknown"] : [])],
     });
     if (error) return { error: ERRORS.generic };
@@ -174,7 +174,7 @@ export async function saveConfirmScreen(_prev: FormState, data: FormData): Promi
   const { error } = await supabase.rpc("confirm_report", { p_report: report.id });
   if (error) {
     const known: Record<string, string> = {
-      unresolved_rows: "Some highlighted values still need a look. For each one, correct it, tick \"I checked this against the report\", or delete it.",
+      unresolved_rows: "Some highlighted results still need a look. For each one, correct it, tick \"I checked this against the report\", or delete it.",
       no_results: "There are no results to save yet. Add at least one test below, or delete this report.",
       report_date_missing: "Please enter the date printed on the report.",
     };
@@ -195,7 +195,8 @@ export async function saveConfirmScreen(_prev: FormState, data: FormData): Promi
   // Summary: the deterministic template now; optional AI wording afterwards, kept only if it passes the post-check.
   await refreshSummaries(supabase, report.profile_id);
   after(async () => {
-    if (await underRateLimit("ai", ctx.user.id)) await phraseSummaryWithAi(supabase, report.id);
+    // no consent (e.g. withdrawn while this report was waiting) means no AI call at all
+    if (ctx.hasConsent && (await underRateLimit("ai", ctx.user.id))) await phraseSummaryWithAi(supabase, report.id);
   });
   revalidatePath("/", "layout");
   redirect(`/p/${report.profile_id}?saved=${report.id}`);

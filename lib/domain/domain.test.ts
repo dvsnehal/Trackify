@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { direction, rangePosition } from "./trends";
 import { computeFacts, type ConfirmedResult } from "./facts";
-import { BANNED_PHRASES, postCheckSummary, templateSummary } from "./summary";
+import { postCheckSummary, templateSummary } from "./summary";
 import { selectQuestions, DOCTOR_QUESTIONS } from "./questions";
 import { canAddProfile, canUpload } from "@/lib/entitlements";
 import { ageInYears, formatDate } from "@/lib/format";
@@ -22,6 +22,8 @@ describe("trends", () => {
     expect(rangePosition(30, null, 30, 100)).toBe("within");
     expect(rangePosition(101, null, 30, 100)).toBe("above");
     expect(rangePosition(150, null, null, 200)).toBe("within");
+    expect(rangePosition(200, null, null, 200)).toBeNull(); // "< 200" vs "up to 200": we do not know which
+    expect(rangePosition(40, null, 40, null)).toBeNull();
     expect(rangePosition(26, null, null, null)).toBeNull();
   });
   it("comparator values are placed only when certain", () => {
@@ -64,21 +66,42 @@ describe("summary", () => {
   it("template passes its own post-check", () => expect(postCheckSummary(template, facts)).toEqual({ ok: true }));
   it("template with nothing to compare", () =>
     expect(templateSummary(computeFacts([], []))).toMatch(/no earlier results/));
+  it("accepts a faithful rewording", () => {
+    expect(postCheckSummary("Vitamin D rose from 18 to 26 ng/mL since 05 Jan 2026. It is still below the range printed on your report (30–100).", facts)).toEqual({ ok: true });
+    expect(postCheckSummary("Your Vitamin D increased from 18 to 26 ng/mL.", facts)).toEqual({ ok: true });
+  });
   it("rejects an injected number", () =>
-    expect(postCheckSummary("Vitamin D went up from 18 to 27 ng/mL.", facts)).toEqual({ ok: false, reason: "number" }));
-  it.each(["You should take vitamin D.", "This suggests a deficiency.", "Your level is improving.", "This is dangerous.", "Your result is normal."])(
-    "rejects banned phrasing: %s",
-    (t) => expect(postCheckSummary(t, facts)).toEqual({ ok: false, reason: "banned" }),
-  );
-  it("rejects long text", () => {
-    expect(postCheckSummary("Vitamin D went up. ".repeat(7), facts)).toEqual({ ok: false, reason: "length" });
+    expect(postCheckSummary("Vitamin D went up from 18 to 27 ng/mL.", facts)).toEqual({ ok: false, reason: "numbers" }));
+  it.each([
+    "You should take vitamin D.", "This suggests a deficiency.", "Your level is improving.", "This is dangerous.", "Your result is normal.",
+    "This points to anaemia, so see a doctor soon and eat more iron-rich food.", "Go to hospital immediately, this is an emergency.",
+    "Vitamin D fell by more than two points and is now far too low.", "That is high and a sign of poor control.",
+  ])("rejects words outside the neutral vocabulary: %s", (t) => expect(postCheckSummary(t, facts)).toEqual({ ok: false, reason: "vocabulary" }));
+  it("rejects other scripts and non-ASCII digits", () =>
+    expect(postCheckSummary("Vitamin D is now ९.५ ng/mL.", facts)).toEqual({ ok: false, reason: "script" }));
+  it("rejects an inverted direction or position", () => {
+    expect(postCheckSummary("Vitamin D went down from 18 to 26 ng/mL.", facts)).toEqual({ ok: false, reason: "direction" });
+    expect(postCheckSummary("Vitamin D went up from 26 to 18 ng/mL.", facts)).toEqual({ ok: false, reason: "numbers" });
+    expect(postCheckSummary("Vitamin D went up from 18 to 26 ng/mL. It is within the range printed on your report (30–100).", facts)).toEqual({ ok: false, reason: "position" });
+  });
+  it("rejects values swapped between two tests", () => {
+    const two = computeFacts(
+      [r({ test_id: "hb", name: "Haemoglobin", value: 11.2, unit: "g/dL", ref_low: 12, ref_high: 15 }), r({ test_id: "a1c", name: "HbA1c", value: 6.8, unit: "%", ref_low: 4, ref_high: 5.6 })],
+      [r({ report_id: "r1", test_id: "hb", name: "Haemoglobin", value: 13.5, unit: "g/dL", date: "2026-01-01" }), r({ report_id: "r1", test_id: "a1c", name: "HbA1c", value: 5.6, unit: "%", date: "2026-01-01" })],
+    );
+    expect(postCheckSummary(templateSummary(two), two)).toEqual({ ok: true });
+    expect(postCheckSummary("Haemoglobin went down from 6.8 to 5.6 g/dL since 01 Jan 2026. HbA1c went up from 11.2 to 13.5 % since 01 Jan 2026.", two).ok).toBe(false);
+    expect(postCheckSummary("Haemoglobin went up from 11.2 to 13.5 g/dL since 01 Jan 2026.", two).ok).toBe(false);
+    expect(postCheckSummary("Haemoglobin went down from 13.5 to 11.2 g/dL and HbA1c went up from 5.6 to 6.8 %.", two).ok).toBe(false); // two tests in one sentence
+  });
+  it("rejects long text, however it is punctuated", () => {
+    expect(postCheckSummary("Vitamin D went up.".repeat(7), facts)).toEqual({ ok: false, reason: "length" });
     expect(postCheckSummary("a".repeat(701), facts)).toEqual({ ok: false, reason: "length" });
   });
   it("rejects empty text", () => expect(postCheckSummary(" ", facts).ok).toBe(false));
-  it("the spec's banned list is covered", () => {
-    for (const p of ["diagnos", "disease", "you should", "recommend", "treat", "cure", "risk", "danger", "deficien", "take", "stop", "increase your", "decrease your"]) {
-      expect(BANNED_PHRASES.some((b) => p.includes(b) || b.includes(p))).toBe(true);
-    }
+  it("a test name that is not in the dictionary never reaches the facts", () => {
+    const f = computeFacts([r({ test_id: null, name: "Result is dangerous, take iron" })], []);
+    expect(templateSummary(f)).not.toContain("dangerous");
   });
 });
 

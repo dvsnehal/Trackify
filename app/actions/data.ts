@@ -67,8 +67,8 @@ export async function deleteAccount(_prev: FormState, data: FormData): Promise<F
       return { error: "We couldn't delete your files. Nothing was deleted. Please try again." };
     }
     // deleting the organisation cascades to profiles, reports, results, events, summaries, invites and its audit log
-    const { error } = await ctx.supabase.from("organizations").delete().eq("id", ctx.ownOrgId);
-    if (error) return { error: ERRORS.generic };
+    const { error, count } = await ctx.supabase.from("organizations").delete({ count: "exact" }).eq("id", ctx.ownOrgId);
+    if (error || !count) return { error: ERRORS.generic }; // never remove the sign-in while its data is still there
   }
   // Service role (§6 allowed use): only the admin API can remove the sign-in record itself.
   // This also removes the user's consents and their memberships of other people's organisations.

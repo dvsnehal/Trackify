@@ -99,7 +99,7 @@ export default async function DoctorSheet({ params, searchParams }: { params: Pr
                   <li key={s.key} className="break-inside-avoid border-b border-line pb-3">
                     <div className="flex items-start justify-between gap-3">
                       <p className="font-bold print:text-[10pt]">{s.name}{s.unit && <span className="font-normal text-muted"> · {s.unit}</span>}</p>
-                      <Sparkline points={pts.filter((p) => p.comparable)} />
+                      <Sparkline points={pts.filter((p) => p.comparable && !p.comparator)} />
                     </div>
                     <table className="mt-1 w-full text-sm print:text-[9pt]">
                       <thead className="sr-only"><tr><th>Date</th><th>Result</th><th>Position</th></tr></thead>

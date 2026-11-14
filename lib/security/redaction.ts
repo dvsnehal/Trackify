@@ -1,12 +1,13 @@
 // BEST-EFFORT removal of direct identifiers before report text goes to the AI provider (§4.3 step 4).
 // It is not a guarantee, and the consent screen says so. Rules only touch labelled header fields
-// and unmistakable patterns (email, phone, Aadhaar-shaped numbers). They never touch a bare number,
-// because that could be a result.
+// and unmistakable patterns (email, phone, titled names). They never touch a bare number, because
+// that could be a result. Known gaps: names with no title and no label, free-text addresses.
 
 const MARK = "[removed]";
 
 // Label, then ":" or "-", then the value up to the next column gap (2+ spaces) or end of line.
 const LABELS = [
+  "patient", "d\\.?o\\.?b\\.?", "date\\s*of\\s*birth", "[sdwc]\\s*/\\s*o", "collected\\s*at", "collection\\s*cent(?:re|er)", "pan(?:\\s*no\\.?)?",
   "patient\\s*name", "pt\\.?\\s*name", "name\\s*of\\s*patient", "(?<!test\\s)(?<!lab\\s)(?<!doctor\\s)name",
   "patient\\s*id", "pt\\.?\\s*id", "uhid", "mrn", "mr\\s*no\\.?", "ip\\s*no\\.?", "op\\s*no\\.?",
   "lab\\s*(?:no|id|ref)\\.?", "sample\\s*(?:no|id)\\.?", "barcode(?:\\s*no\\.?)?", "accession\\s*(?:no|id)\\.?",
@@ -16,9 +17,18 @@ const LABELS = [
 ];
 const LABELLED = new RegExp(`\\b(${LABELS.join("|")})(\\s*[:\\-–]\\s*)(\\S(?:.*?\\S)?)(?=\\s{2,}|$)`, "gim");
 
+// Strong labels are also redacted when the report uses a table layout with no ":" ("Name   SUNITA RAO").
+const STRONG_NO_COLON = /\b(patient\s*name|name\s*of\s*patient|patient|uhid|mrn|address|ref(?:erred)?\.?\s*by)(\s{2,}|\.)(\S(?:.*?\S)?)(?=\s{2,}|$)/gim;
+// A bare "Name" column: only when what follows is plainly a person's name (letters only).
+const BARE_NAME = /(?<!test\s)(?<!lab\s)(?<!doctor\s)(?<!investigation\s)\b(name)(\s{2,})([A-Za-z.]+(?:\s[A-Za-z.]+){0,4})(?=\s{2,}|$)/gim;
+// "Mrs. SUNITA RAO (61Y/F)": a title followed by a capitalised name.
+const TITLED_NAME = /\b(?:Mr|Mrs|Ms|Miss|Smt|Shri|Sri|Master|Baby|Kum)\.?\s+[A-Z][A-Za-z.]*(?:\s+[A-Z][A-Za-z.]*){0,3}/g;
 const EMAIL = /[\w.+-]+@[\w-]+\.[\w.-]+/g;
-const PHONE = /(?<![\d.])(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?![\d.])/g;
-const AADHAAR = /(?<![\d.])\d{4}\s\d{4}\s\d{4}(?![\d.])/g;
+const PHONE = /(?<![\d.])(?:\+?91[\s-]?)?[6-9]\d(?:[\s-]?\d){8}(?![\d.])/g;
+const LANDLINE = /(?<![\d.])0\d{2,4}[\s-]\d{6,8}(?![\d.])/g;
+// 12 digits in groups of four, only on a line with no result-like text before it (three 4-digit
+// numbers in a row can also be "value low high" in a results table).
+const AADHAAR = /^(?:[^\d\n]*?\b(?:aadhaar|aadhar|uid)\b[^\d\n]*|\s*)\d{4}\s\d{4}\s\d{4}(?![\d.])/gim;
 
 function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -26,7 +36,11 @@ function escapeRegExp(s: string): string {
 
 export function redact(text: string, knownNames: string[] = []): string {
   let out = text.replace(LABELLED, (_m, label: string, sep: string) => `${label}${sep}${MARK}`);
-  out = out.replace(EMAIL, MARK).replace(AADHAAR, MARK).replace(PHONE, MARK);
+  out = out.replace(STRONG_NO_COLON, (_m, label: string, sep: string) => `${label}${sep}${MARK}`);
+  out = out.replace(BARE_NAME, (_m, label: string, sep: string) => `${label}${sep}${MARK}`);
+  // an address usually runs on to the next line: drop the line after a redacted address too
+  out = out.replace(/(\baddress\s*[:\-–]\s*\[removed\][^\n]*\n)([^\n:]*)(?=\n|$)/gi, (_m, first: string, next: string) => (/\d[\d.]*\s*(?:-|to)\s*\d|\s{2,}\d/.test(next) ? first + next : `${first}${MARK}`));
+  out = out.replace(TITLED_NAME, MARK).replace(EMAIL, MARK).replace(AADHAAR, MARK).replace(PHONE, MARK).replace(LANDLINE, MARK);
   // The profile's own name, wherever it appears (e.g. "Mrs. SUNITA RAO" with no label).
   for (const token of knownNames.flatMap((n) => n.split(/\s+/)).filter((t) => t.length >= 3)) {
     out = out.replace(new RegExp(`\\b${escapeRegExp(token)}\\b`, "gi"), MARK);

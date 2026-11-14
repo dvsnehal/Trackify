@@ -19,7 +19,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
 
   // Claim the row. One conditional update makes the handler safe to call twice.
   const { data: report } = await supabase.from("reports").update({ status: "extracting" })
-    .eq("id", id.data).in("status", ["uploaded", "failed"]).select("id, org_id, profile_id, file_path").maybeSingle();
+    .eq("id", id.data).eq("status", "uploaded").select("id, org_id, profile_id, file_path").maybeSingle();
   if (!report) return NextResponse.json({ error: "not_found" }, { status: 404 });
 
   const discard = async () => {

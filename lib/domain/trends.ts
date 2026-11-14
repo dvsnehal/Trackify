@@ -28,5 +28,8 @@ export function rangePosition(
   }
   if (low !== null && value < low) return "below";
   if (high !== null && value > high) return "above";
+  // One-sided range ("< 200", "up to 200", "> 40") and the value sits exactly on the bound:
+  // whether that counts as inside depends on wording we do not keep. Say nothing.
+  if ((low === null || high === null) && (value === low || value === high)) return null;
   return "within";
 }

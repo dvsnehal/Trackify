@@ -19,9 +19,13 @@ function comparatorOf(s: string): Comparator | null {
   return c === "<" || c === ">" || c === "<=" || c === ">=" ? c : null;
 }
 
+// Western (1,234,567) or Indian (12,34,567) grouping. "5,6" is a decimal comma or a typo: not a number.
+const GROUPED = /^\d{1,3}(,\d{3})+(\.\d+)?$|^\d{1,2}(,\d{2})*,\d{3}(\.\d+)?$/;
+
 export function parseValue(raw: string): ParsedValue {
   const s = raw.trim();
   const m = s.match(new RegExp(`^([<>]=?|≤|≥)?\\s*(${NUM})$`));
+  if (m && m[2].includes(",") && !GROUPED.test(m[2])) return { numeric: null, comparator: null, text: s };
   if (m) return { numeric: toNumber(m[2]), comparator: m[1] ? comparatorOf(m[1]) : null, text: null };
   return { numeric: null, comparator: null, text: s || null };
 }

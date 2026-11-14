@@ -55,7 +55,7 @@ export default async function Settings() {
 
         <section aria-labelledby="s-care">
           <H2 id="s-care">Caregivers</H2>
-          <p className="mt-2 max-w-[60ch] text-muted">A caregiver can see everyone listed above, add reports and add notes. They can&rsquo;t delete people, invite others, or delete your account.</p>
+          <p className="mt-2 max-w-[60ch] text-muted">A caregiver can see everyone listed above, add, check and delete reports, edit people&rsquo;s details and add notes. They can&rsquo;t delete a person, invite others, or delete your account.</p>
           {caregivers.length > 0 && (
             <ul className="mt-4 grid gap-3 md:grid-cols-2">
               {caregivers.map((c) => (

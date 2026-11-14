@@ -22,7 +22,7 @@ export default async function TestDetail({ params }: { params: Promise<{ profile
   const s = series.find((x) => x.key === decodeURIComponent(key));
   if (!s) notFound();
 
-  const chartable = s.points.filter((p) => p.comparable);
+  const chartable = s.points.filter((p) => p.comparable && !p.comparator); // "<0.5" is a limit, not a measurement
   const left = s.points.length - chartable.length;
   const p = s.latest;
   const range = rangeText(p);
@@ -62,7 +62,7 @@ export default async function TestDetail({ params }: { params: Promise<{ profile
           <Notice>{chartable.length === 1 ? "There is one result so far. A chart appears once there are two." : "These results aren't numbers, so there is no chart. They are listed below."}</Notice>
         )}
         {left > 0 && chartable.length > 0 && (
-          <Notice tone="attention">{left} {left === 1 ? "result is" : "results are"} not on the chart because {left === 1 ? "it was" : "they were"} reported in a different unit, or not as a number. {left === 1 ? "It is" : "They are"} in the table below as printed.</Notice>
+          <Notice tone="attention">{left} {left === 1 ? "result is" : "results are"} not on the chart because {left === 1 ? "it was" : "they were"} reported in a different unit, as a limit such as &ldquo;less than&rdquo;, or not as a number. {left === 1 ? "It is" : "They are"} in the table below as printed.</Notice>
         )}
 
         <div className="grid gap-9 md:grid-cols-[1.5fr_1fr]">

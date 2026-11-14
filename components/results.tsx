@@ -9,10 +9,15 @@ export function pointText(p: Point): string {
   return p.value !== null ? `${p.comparator ?? ""}${formatNumber(p.value)}` : p.text ?? p.rawValue;
 }
 
-export function rangeText(p: Pick<Point, "refLow" | "refHigh" | "refText">): string | null {
+// A two-sided range is rebuilt from numbers (so it is in the same unit as the value). Anything
+// else quotes the report's own words: "< 200" and "up to 200" are not the same statement, and we
+// do not paraphrase them. `converted` = the value was changed to another unit, so the printed
+// text no longer matches and a neutral rebuilt form is used.
+export function rangeText(p: Pick<Point, "refLow" | "refHigh" | "refText"> & { converted?: boolean }): string | null {
   if (p.refLow !== null && p.refHigh !== null) return `${formatNumber(p.refLow)}–${formatNumber(p.refHigh)}`;
-  if (p.refHigh !== null) return `Below ${formatNumber(p.refHigh)}`;
-  if (p.refLow !== null) return `Above ${formatNumber(p.refLow)}`;
+  if (p.refText && !p.converted) return p.refText;
+  if (p.refHigh !== null) return `Up to ${formatNumber(p.refHigh)}`;
+  if (p.refLow !== null) return `From ${formatNumber(p.refLow)}`;
   return p.refText;
 }
 

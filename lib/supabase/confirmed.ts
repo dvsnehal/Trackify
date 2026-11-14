@@ -26,6 +26,7 @@ export type Point = {
   rawUnit: string | null;
   position: Position | null; // against the range printed on the SAME report
   comparable: boolean; // numeric and in the same unit as the latest result: safe to chart and compare
+  converted: boolean; // shown in a different unit from the one printed
 };
 
 export type Series = {
@@ -59,6 +60,7 @@ export async function getSeries(supabase: SupabaseClient<Database>, profileId: s
       unit: r.value_canonical === null ? r.unit_raw : r.unit_canonical,
       refLow: r.ref_low === null ? null : Number(r.ref_low), refHigh: r.ref_high === null ? null : Number(r.ref_high), refText: r.ref_text,
       rawValue: r.value_raw!, rawUnit: r.unit_raw, position: null, comparable: false,
+      converted: r.value_canonical !== null && r.value_numeric !== null && Number(r.value_canonical) !== Number(r.value_numeric),
     };
     point.position = rangePosition(point.value, comparator, point.refLow, point.refHigh);
     const s = groups.get(key);
@@ -77,10 +79,12 @@ export async function getSeries(supabase: SupabaseClient<Database>, profileId: s
   return [...groups.values()];
 }
 
-// Flat rows in the shape lib/domain/facts.ts expects.
+// Flat rows in the shape lib/domain/facts.ts expects. Tests that are not in the dictionary get a
+// null test_id, which keeps them OUT of summaries: their name is free text from a PDF or typed by
+// a user, and summaries must only ever contain curated names.
 export function toFactRows(series: Series[]): ConfirmedResult[] {
   return series.flatMap((s) => s.points.map((p) => ({
-    report_id: p.reportId, test_id: s.key, name: s.name, value: p.comparable ? p.value : null, comparator: p.comparator,
+    report_id: p.reportId, test_id: s.testId, name: s.name, value: p.comparable ? p.value : null, comparator: p.comparator,
     unit: s.unit, ref_low: p.refLow, ref_high: p.refHigh, date: p.date,
   })));
 }

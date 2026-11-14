@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { headers } from "next/headers";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { errorCode, log } from "./log";
@@ -18,10 +19,15 @@ export async function clientIp(): Promise<string> {
   return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
 }
 
-export async function underRateLimit(action: keyof typeof LIMITS, userId: string | null): Promise<boolean> {
+// `subject` is an extra per-thing key, e.g. the email address being signed in to.
+export async function underRateLimit(action: keyof typeof LIMITS, userId: string | null, subject?: string): Promise<boolean> {
   const { max, windowSeconds } = LIMITS[action];
   const admin = createAdminClient();
-  const keys = [`${action}:ip:${await clientIp()}`, ...(userId ? [`${action}:user:${userId}`] : [])];
+  const keys = [
+    `${action}:ip:${await clientIp()}`,
+    ...(userId ? [`${action}:user:${userId}`] : []),
+    ...(subject ? [`${action}:subject:${createHash("sha256").update(subject).digest("hex").slice(0, 32)}`] : []),
+  ];
   for (const key of keys) {
     // IPs are shared (mobile carriers, offices), so the per-IP ceiling is looser than per-user.
     const limit = key.includes(":ip:") ? max * 5 : max;

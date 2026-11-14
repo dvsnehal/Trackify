@@ -408,6 +408,9 @@ isOneToOne: false
 "confirm_report":
 { Args: { "p_report": string }; Returns: undefined
                            },
+"is_client":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "is_org_member":
 { Args: { "p_org": string }; Returns: boolean
                            },

@@ -45,25 +45,25 @@ export const inputClass =
   "min-h-13 w-full rounded-field border-2 border-track bg-white px-4 text-lg text-ink placeholder:text-muted focus:border-petrol";
 
 // Every input has a visible label (§9). `hint` and `error` are wired up with aria-describedby.
-export function Field({ label, name, hint, error, onDark = false, className = "", ...rest }:
+export function Field({ label, name, id = name, hint, error, onDark = false, className = "", ...rest }:
   { label: string; name: string; hint?: string; error?: string; onDark?: boolean } & ComponentProps<"input">) {
-  const describedBy = [hint && `${name}-hint`, error && `${name}-error`].filter(Boolean).join(" ") || undefined;
+  const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
   return (
     <div className={className}>
-      <label htmlFor={name} className={`mb-1 block text-sm font-semibold ${onDark ? "text-white/85" : "text-muted"}`}>{label}</label>
-      <input id={name} name={name} className={inputClass} aria-describedby={describedBy} aria-invalid={error ? true : undefined} {...rest} />
-      {hint && <p id={`${name}-hint`} className={`mt-1 text-sm ${onDark ? "text-white/85" : "text-muted"}`}>{hint}</p>}
-      {error && <p id={`${name}-error`} className="mt-1 flex items-start gap-1.5 text-sm font-bold text-danger"><Icon name="alert" size={18} className="mt-0.5 shrink-0" />{error}</p>}
+      <label htmlFor={id} className={`mb-1 block text-sm font-semibold ${onDark ? "text-white/85" : "text-muted"}`}>{label}</label>
+      <input id={id} name={name} className={inputClass} aria-describedby={describedBy} aria-invalid={error ? true : undefined} {...rest} />
+      {hint && <p id={`${id}-hint`} className={`mt-1 text-sm ${onDark ? "text-white/85" : "text-muted"}`}>{hint}</p>}
+      {error && <p id={`${id}-error`} className="mt-1 flex items-start gap-1.5 text-sm font-bold text-danger"><Icon name="alert" size={18} className="mt-0.5 shrink-0" />{error}</p>}
     </div>
   );
 }
 
-export function SelectField({ label, name, children, className = "", ...rest }:
+export function SelectField({ label, name, id = name, children, className = "", ...rest }:
   { label: string; name: string } & ComponentProps<"select">) {
   return (
     <div className={className}>
-      <label htmlFor={name} className="mb-1 block text-sm font-semibold text-muted">{label}</label>
-      <select id={name} name={name} className={inputClass} {...rest}>{children}</select>
+      <label htmlFor={id} className="mb-1 block text-sm font-semibold text-muted">{label}</label>
+      <select id={id} name={name} className={inputClass} {...rest}>{children}</select>
     </div>
   );
 }

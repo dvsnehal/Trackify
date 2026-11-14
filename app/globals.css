@@ -73,8 +73,21 @@ dialog::backdrop {
   }
 }
 
+/* Doctor visit sheet: one A4 page. Only the sheet prints. */
+@page {
+  size: A4;
+  margin: 12mm;
+}
 @media print {
-  .no-print {
+  .no-print,
+  footer {
     display: none !important;
+  }
+  html {
+    font-size: 11pt;
+  }
+  main {
+    padding: 0 !important;
+    max-width: none !important;
   }
 }

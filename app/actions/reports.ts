@@ -1,5 +1,6 @@
 "use server";
 
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -7,6 +8,7 @@ import { isGrounded } from "@/lib/domain/grounding";
 import { MAX_BYTES, splitPages } from "@/lib/pdf/extract";
 import { loadDictionary } from "@/lib/reports/dictionary";
 import { normaliseValue, type Attention } from "@/lib/reports/pipeline";
+import { phraseSummaryWithAi, refreshSummaries } from "@/lib/reports/summary";
 import { audit } from "@/lib/security/audit";
 import { errorCode, log } from "@/lib/security/log";
 import { underRateLimit } from "@/lib/security/rateLimit";
@@ -190,6 +192,11 @@ export async function saveConfirmScreen(_prev: FormState, data: FormData): Promi
         .eq("alias_normalized", normalizeAlias(r.original_name)).eq("test_id", r.test_id!);
     }
   }
+  // Summary: the deterministic template now; optional AI wording afterwards, kept only if it passes the post-check.
+  await refreshSummaries(supabase, report.profile_id);
+  after(async () => {
+    if (await underRateLimit("ai", ctx.user.id)) await phraseSummaryWithAi(supabase, report.id);
+  });
   revalidatePath("/", "layout");
   redirect(`/p/${report.profile_id}?saved=${report.id}`);
 }

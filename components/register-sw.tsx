@@ -11,3 +11,12 @@ export function RegisterServiceWorker() {
   }, []);
   return null;
 }
+
+// Installed app: the home-screen icon shows how many reports are waiting to be checked.
+export function AppBadge({ count }: { count: number }) {
+  useEffect(() => {
+    const nav = navigator as Navigator & { setAppBadge?: (n?: number) => Promise<void>; clearAppBadge?: () => Promise<void> };
+    (count ? nav.setAppBadge?.(count) : nav.clearAppBadge?.())?.catch(() => {});
+  }, [count]);
+  return null;
+}

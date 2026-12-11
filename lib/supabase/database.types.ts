@@ -91,6 +91,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"doctor_links": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"expires_at": string,"id": string,"profile_id": string,"snapshot": NonNullable<Json>,"token_hash": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"expires_at"?: string,"id"?: string,"profile_id": string,"snapshot": NonNullable<Json>,"token_hash": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"expires_at"?: string,"id"?: string,"profile_id"?: string,"snapshot"?: NonNullable<Json>,"token_hash"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "doctor_links_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"extraction_runs": {
                   Row: {
                     "created_at": string,"error_code": string | null,"id": string,"input_tokens": number | null,"latency_ms": number | null,"model": string,"output_tokens": number | null,"prompt_version": string,"provider": string,"raw_output": Json | null,"report_id": string,"status": string,"updated_at": string
@@ -437,6 +457,9 @@ isOneToOne: false
 "confirm_report":
 { Args: { "p_report": string }; Returns: undefined
                            },
+"doctor_link_sheet":
+{ Args: { "p_token": string }; Returns: Json
+                           },
 "give_patient_consent":
 { Args: { "p_token": string }; Returns: undefined
                            },
@@ -454,6 +477,9 @@ isOneToOne: false
                            },
 "normalize_alias":
 { Args: { "p": string }; Returns: string
+                           },
+"object_allowed":
+{ Args: { "p_name": string,"p_write": boolean }; Returns: boolean
                            },
 "org_role":
 { Args: { "p_org": string }; Returns: string

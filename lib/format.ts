@@ -47,3 +47,9 @@ export function timeSince(date: string, today: string = todayIST()): string {
   if (months < 24) return `${months} ${months === 1 ? "month" : "months"} ago`;
   return `${Math.floor(months / 12)} years ago`;
 }
+
+// Whole days from an ISO timestamp to today in India, for "waiting 3 days".
+export function daysWaiting(iso: string, today: string = todayIST()): number {
+  const day = new Date(Date.parse(iso) + 5.5 * 3_600_000).toISOString().slice(0, 10);
+  return Math.max(0, Math.round((Date.parse(today) - Date.parse(day)) / 86_400_000));
+}

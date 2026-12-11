@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Icon } from "./icon";
 
-type P = { id: string; display_name: string; relation_to_owner: string };
+type P = { id: string; display_name: string; relation_to_owner: string; waiting?: number };
 
 // The profile switcher: big, obvious, at the top of every profile screen (§8.7).
 export function ProfileSwitcher({ profiles, activeId }: { profiles: P[]; activeId?: string }) {
@@ -14,6 +14,7 @@ export function ProfileSwitcher({ profiles, activeId }: { profiles: P[]; activeI
             className={`flex min-h-12 shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-4 font-semibold transition-transform active:scale-[0.98] ${active ? "bg-white text-ink" : "bg-petrol-2 text-white hover:brightness-110"}`}>
             <span aria-hidden="true" className={`grid size-10 place-items-center rounded-full font-display font-bold ${active ? "bg-sun" : "bg-petrol"}`}>{p.display_name.trim().charAt(0).toUpperCase()}</span>
             {p.display_name.split(" ")[0]}
+            {!!p.waiting && <span className="grid min-w-6 place-items-center rounded-full bg-sun px-1.5 text-sm font-bold text-ink"><span aria-hidden="true">{p.waiting}</span><span className="sr-only">, {p.waiting} {p.waiting === 1 ? "report" : "reports"} to check</span></span>}
           </Link>
         );
       })}

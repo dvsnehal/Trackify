@@ -9,7 +9,7 @@ export function SheetActions({ shareText, title }: { shareText: string; title: s
   return (
     <div className="no-print flex flex-wrap gap-3">
       <button type="button" className={buttonClass("primary")} onClick={() => window.print()}><Icon name="print" />Print or save as PDF</button>
-      {canShare && (
+      {canShare && shareText && (
         <button type="button" className={buttonClass("secondary")} onClick={() => navigator.share({ title, text: shareText }).catch(() => {})}><Icon name="share" />Share as text</button>
       )}
     </div>

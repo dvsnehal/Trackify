@@ -28,6 +28,9 @@ For a future Claude session: continue the Panel plan from the first unchecked it
 - [x] 10. Example space "Meena (example)" (M7) — /example, read-only, from synthetic fixtures; link only on an empty Today
 - [ ] 11. Photo intake
 - [ ] 12. Structured medicines, pending nudges, expiring doctor-sheet link / QR
+  - [x] Pending nudges: count beside each person in the switcher, "waiting N days" on Today, app-icon badge (PWA)
+  - [x] Expiring doctor link: 24 h read-only snapshot at /d/<token>, stoppable, audited. No QR (would need a new dependency)
+  - [ ] Structured medicines
 ## In progress (partial work)
 None.
 ## Milestones
@@ -50,7 +53,7 @@ All run on this machine on 14 Nov 2026, after the review fixes:
 | `npm run typecheck` | clean |
 | `npm run lint` | clean |
 | `npm test` | 153 / 153 (11 Dec 2026, after panel M6) |
-| `npm run test:rls` | 116 / 116 (11 Dec 2026: + recheck plans, patient consent) |
+| `npm run test:rls` | 123 / 123 (11 Dec 2026: + recheck plans, patient consent, doctor links) |
 | `npm run test:e2e` | 6 / 6 (11 Dec 2026, after panel M6; adds patient consent) at a 360 px mobile viewport (onboarding; upload → confirm with edit, delete, duplicate, scanned, manual entry; share target; full journey with chart marker, one-page A4 doctor sheet, caregiver invite, export ZIP contents, profile and account deletion with storage emptied) |
 | axe (WCAG 2.1 A/AA) | 0 violations on every screen the e2e visits |
 | `npm run build` + bundle check | builds; no AI or service-role strings in the client bundle |

@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { contentSecurityPolicy, STATIC_SECURITY_HEADERS } from "@/lib/security/headers";
 
 // Paths reachable without a session. Everything else is protected (§6).
-const PUBLIC = [/^\/sign-in/, /^\/auth\//, /^\/privacy$/, /^\/allow\/[0-9a-f]{48}$/];
+const PUBLIC = [/^\/sign-in/, /^\/auth\//, /^\/privacy$/, /^\/allow\/[0-9a-f]{48}$/, /^\/d\/[0-9a-f]{48}$/];
 const DEV_ONLY = /^\/dev\//;
 
 export async function proxy(request: NextRequest) {

@@ -1,18 +1,14 @@
 import { ProfileTabs } from "@/components/app-hero";
 import { notFound } from "next/navigation";
-import { ButtonLink, buttonClass, Disclaimer, H1, H2, Notice, Page } from "@/components/ui";
-import { chartPoints, pointText, rangeText } from "@/components/results";
-import { MiniTrend } from "@/components/mini-trend";
-import { selectQuestions } from "@/lib/domain/questions";
-import { ageInYears, formatDate, todayIST } from "@/lib/format";
-import { getSeries, type Series } from "@/lib/supabase/confirmed";
+import { ButtonLink, buttonClass, H1, H2, Notice, Page } from "@/components/ui";
+import { revokeDoctorLink } from "@/app/actions/doctor-links";
+import { formatDate, todayIST } from "@/lib/format";
 import { getContext } from "@/lib/supabase/context";
-import { EVENT_TYPES } from "@/lib/strings";
 import { SheetActions } from "./actions";
+import { DoctorLinkForm } from "./link-form";
+import { buildSheet, SheetArticle } from "./sheet";
 
 export const metadata = { title: "Doctor visit sheet" };
-
-const oneYearAgo = () => { const [y, m, d] = todayIST().split("-"); return `${Number(y) - 1}-${m}-${d}`; };
 
 export default async function DoctorSheet({ params, searchParams }: { params: Promise<{ profileId: string }>; searchParams: Promise<{ t?: string | string[]; from?: string; to?: string }> }) {
   const { profileId } = await params;
@@ -20,25 +16,11 @@ export default async function DoctorSheet({ params, searchParams }: { params: Pr
   const ctx = await getContext();
   const profile = ctx.profiles.find((p) => p.id === profileId);
   if (!profile) notFound();
-  const isDate = (s?: string) => (s && /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null);
-  const from = isDate(q.from) ?? oneYearAgo();
-  const to = isDate(q.to) ?? todayIST();
-  const [all, { data: events }] = await Promise.all([
-    getSeries(ctx.supabase, profile.id), // confirmed values only (§5.8)
-    ctx.supabase.from("treatment_events").select("id, event_date, type, label").eq("profile_id", profile.id).gte("event_date", from).lte("event_date", to).order("event_date"),
+  const [{ data, available, picked, shareText }, { data: links }] = await Promise.all([
+    buildSheet(ctx.supabase, profile, q),
+    ctx.supabase.from("doctor_links").select("id, expires_at").eq("profile_id", profile.id).gt("expires_at", new Date().toISOString()).order("created_at"),
   ]);
-  const inRange = (s: Series) => s.points.filter((p) => p.date >= from && p.date <= to);
-  const available = all.filter((s) => inRange(s).length > 0);
-  const outside = (s: Series) => inRange(s).some((p) => p.position === "above" || p.position === "below");
-  // Default (§8.9): tests with two or more results, or outside the report's range.
-  const picked = q.t === undefined ? available.filter((s) => inRange(s).length >= 2 || outside(s)).map((s) => s.key) : [q.t].flat();
-  const chosen = available.filter((s) => picked.includes(s.key));
-  const questions = selectQuestions({
-    anyOutsideRange: chosen.some((s) => { const pts = inRange(s); const last = pts[pts.length - 1]; return last.position === "above" || last.position === "below"; }),
-    anyChanged: chosen.some((s) => { const pts = inRange(s).filter((p) => p.comparable); return pts.length >= 2 && pts[pts.length - 1].value !== pts[pts.length - 2].value; }),
-    anyEvents: (events?.length ?? 0) > 0,
-  });
-  const shareText = [`${profile.display_name} · lab results ${formatDate(from)} to ${formatDate(to)}`, ...chosen.map((s) => `${s.name}: ${inRange(s).slice(-5).map((p) => `${pointText(p)}${p.comparable && s.unit ? ` ${s.unit}` : ""} (${formatDate(p.date)})`).join(", ")}`)].join("\n");
+  const { from, to } = data;
 
   return (
     <Page hero={<>
@@ -68,62 +50,27 @@ export default async function DoctorSheet({ params, searchParams }: { params: Pr
           <button type="submit" className={buttonClass("secondary", "mt-4")}>Update the sheet</button>
         </form>
 
-        {chosen.length > 0 && <SheetActions title={`${profile.display_name}: lab results`} shareText={shareText} />}
-
-        {chosen.length > 0 && (
-          <article id="sheet" className="rounded-block border-2 border-track p-5 md:p-8 print:rounded-none print:border-0 print:p-0">
-            <header className="flex flex-wrap items-end justify-between gap-2 border-b-2 border-ink pb-3">
-              <div>
-                <p className="font-display text-2xl font-bold print:text-[18pt]">{profile.display_name}</p>
-                <p className="text-sm text-muted print:text-[9pt]">{profile.date_of_birth ? `Age ${ageInYears(profile.date_of_birth)} · ` : ""}Lab results {formatDate(from)} to {formatDate(to)}</p>
-              </div>
-              <p className="text-sm text-muted print:text-[9pt]">Prepared {formatDate(todayIST())} with Report Tracker</p>
-            </header>
-
-            <ul className="mt-4 grid gap-x-8 gap-y-4 md:grid-cols-2 print:grid-cols-2 print:gap-y-3">
-              {chosen.map((s) => {
-                const pts = inRange(s).slice(-5);
-                const last = pts[pts.length - 1];
-                const line = inRange(s).filter((p) => chartPoints(s).includes(p));
-                const band = last.comparable && (last.refLow !== null || last.refHigh !== null) ? { low: last.refLow, high: last.refHigh } : null;
-                return (
-                  <li key={s.key} className="break-inside-avoid border-b border-line pb-3">
-                    <p className="font-bold print:text-[10pt]">{s.name}{s.unit && <span className="font-normal text-muted"> · {s.unit}</span>}</p>
-                    {line.length > 0 && <div className="mt-1 max-w-sm print:max-w-[62mm]"><MiniTrend points={line} band={band} /></div>}
-                    <table className="mt-1 w-full text-sm print:text-[9pt]">
-                      <thead className="sr-only"><tr><th>Date</th><th>Result</th><th>Position</th></tr></thead>
-                      <tbody>
-                        {pts.map((p) => (
-                          <tr key={p.resultId}>
-                            <td className="py-0.5 text-muted">{formatDate(p.date)}</td>
-                            <td className="py-0.5 text-right font-bold">{p.comparable ? pointText(p) : `${p.rawValue}${p.rawUnit ? ` ${p.rawUnit}` : ""}`}</td>
-                            <td className="w-[38%] py-0.5 pl-3 text-muted">{p.position ? `${p.position} range` : ""}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                    <p className="mt-1 text-sm text-muted print:text-[8pt]">Range on the latest report: {rangeText(last) ?? "none printed"}</p>
+        {data.series.length > 0 && (
+          <div className="no-print space-y-4">
+            <SheetActions title={`${profile.display_name}: lab results`} shareText={shareText} />
+            <DoctorLinkForm profileId={profile.id} from={from} to={to} tests={data.series.map((s) => s.key)} />
+            {links && links.length > 0 && (
+              <ul className="divide-y divide-line border-y border-line">
+                {links.map((l) => (
+                  <li key={l.id} className="flex min-h-14 items-center justify-between gap-3 py-2">
+                    <span>Doctor link · works until {new Date(l.expires_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</span>
+                    <form action={revokeDoctorLink}>
+                      <input type="hidden" name="id" value={l.id} /><input type="hidden" name="profile_id" value={profile.id} />
+                      <button type="submit" className={buttonClass("quiet")}>Stop this link</button>
+                    </form>
                   </li>
-                );
-              })}
-            </ul>
-
-            <div className="mt-4 grid gap-x-8 gap-y-4 md:grid-cols-2 print:grid-cols-2">
-              <section className="break-inside-avoid">
-                <h3 className="font-display font-bold print:text-[11pt]">My notes in this period</h3>
-                {events?.length ? (
-                  <ul className="mt-1 text-sm print:text-[9pt]">{events.map((e) => <li key={e.id} className="py-0.5"><span className="text-muted">{formatDate(e.event_date)}</span> · {e.label} <span className="text-muted">({EVENT_TYPES[e.type as keyof typeof EVENT_TYPES]})</span></li>)}</ul>
-                ) : <p className="mt-1 text-sm text-muted print:text-[9pt]">None recorded.</p>}
-              </section>
-              <section className="break-inside-avoid">
-                <h3 className="font-display font-bold print:text-[11pt]">Questions I want to ask</h3>
-                <ol className="mt-1 list-decimal pl-5 text-sm print:text-[9pt]">{questions.map((x) => <li key={x} className="py-0.5">{x}</li>)}</ol>
-              </section>
-            </div>
-            <p className="mt-4 border-t border-line pt-3 text-sm text-muted print:text-[8pt]">&ldquo;Range&rdquo; always means the range printed on that lab report. Values are shown as confirmed by the patient or caregiver from the original reports.</p>
-            <Disclaimer className="mt-1 print:text-[8pt]" />
-          </article>
+                ))}
+              </ul>
+            )}
+          </div>
         )}
+
+        {data.series.length > 0 && <SheetArticle data={data} />}
       </div>
     </Page>
   );

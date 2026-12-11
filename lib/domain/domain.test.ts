@@ -4,7 +4,7 @@ import { computeFacts, type ConfirmedResult } from "./facts";
 import { postCheckSummary, summaryBullets, templateSummary } from "./summary";
 import { selectQuestions, DOCTOR_QUESTIONS } from "./questions";
 import { canAddProfile, canUpload } from "@/lib/entitlements";
-import { ageInYears, formatDate, timeSince } from "@/lib/format";
+import { ageInYears, daysWaiting, formatDate, timeSince } from "@/lib/format";
 
 const r = (o: Partial<ConfirmedResult>): ConfirmedResult => ({
   report_id: "r2", test_id: "vitd", name: "Vitamin D", value: 26, comparator: null, unit: "ng/mL",
@@ -145,6 +145,9 @@ describe("time since", () => {
   it("states elapsed time in whole months", () => {
     expect(timeSince("2026-09-14", "2026-12-11")).toBe("2 months ago");
     expect(timeSince("2026-09-11", "2026-12-11")).toBe("3 months ago");
+    // days waiting counts India's calendar day: 20:00 UTC on the 8th is already the 9th in India
+    expect(daysWaiting("2026-12-08T20:00:00Z", "2026-12-11")).toBe(2);
+    expect(daysWaiting("2026-12-11T01:00:00Z", "2026-12-11")).toBe(0);
     expect(timeSince("2026-12-01", "2026-12-11")).toBe("less than a month ago");
     expect(timeSince("2026-12-11", "2026-12-11")).toBe("today");
     expect(timeSince("2025-12-11", "2026-12-11")).toBe("12 months ago");

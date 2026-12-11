@@ -109,6 +109,21 @@ test("full journey", async ({ page, browser }) => {
   expect((pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length).toBe(1);
   await page.emulateMedia({ media: "screen" });
 
+  // expiring doctor link: a read-only snapshot a signed-out doctor can open, until it is stopped
+  await page.getByRole("button", { name: "Create a link for the doctor" }).click();
+  const doctorLink = await page.getByTestId("doctor-link").innerText();
+  const doctor = await (await browser.newContext({ viewport: { width: 360, height: 780 } })).newPage();
+  await doctor.goto(doctorLink);
+  await expect(doctor.locator("#sheet").getByText("Kamala Iyer")).toBeVisible();
+  await expect(doctor.locator("#sheet").getByText("Dose changed")).toBeVisible();
+  await expectAccessible(doctor);
+  await page.reload();
+  await page.getByRole("button", { name: "Stop this link" }).click();
+  await expect(page.getByRole("button", { name: "Stop this link" })).toHaveCount(0);
+  await doctor.reload();
+  await expect(doctor.getByRole("heading", { name: "This link has stopped working" })).toBeVisible();
+  await doctor.close();
+
   // caregiver: invited by link, sees the data, cannot delete a person
   await page.getByRole("link", { name: /results$/ }).click();
   await page.getByRole("link", { name: "Settings" }).click();

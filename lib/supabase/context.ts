@@ -20,10 +20,12 @@ export async function requireUser() {
 export const getContext = cache(async () => {
   const user = await requireUser();
   const supabase = await createClient();
-  const [{ data: memberships }, { data: profiles }, { data: consent }] = await Promise.all([
+  const [{ data: memberships }, { data: profiles }, { data: consent }, { data: waiting }] = await Promise.all([
     supabase.from("organization_members").select("org_id, role, organizations(type, plan)").eq("user_id", user.id),
     supabase.from("profiles").select("id, org_id, display_name, relation_to_owner, date_of_birth, sex, consent_state, created_by").order("created_at"),
     supabase.from("consents").select("id").eq("user_id", user.id).eq("consent_version", CONSENT_VERSION).is("withdrawn_at", null).limit(1),
+    // Reports read but not yet checked: shown beside each person so none is forgotten (panel "pending nudges").
+    supabase.from("reports").select("profile_id").in("status", ["needs_review", "failed", "unsupported"]),
   ]);
   const own = memberships?.find((m) => m.role === "owner" && m.organizations?.type === "personal");
   return {
@@ -31,7 +33,7 @@ export const getContext = cache(async () => {
     supabase,
     memberships: memberships ?? [],
     ownOrgId: own?.org_id ?? null,
-    profiles: profiles ?? [],
+    profiles: (profiles ?? []).map((p) => ({ ...p, waiting: (waiting ?? []).filter((r) => r.profile_id === p.id).length })),
     hasConsent: (consent?.length ?? 0) > 0,
   };
 });

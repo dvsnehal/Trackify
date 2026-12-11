@@ -7,7 +7,7 @@ import { TrendCard } from "@/components/results";
 import { ButtonLink, Disclaimer, EmptyState, H2, Notice, Page } from "@/components/ui";
 import { summaryBullets } from "@/lib/domain/summary";
 import { sortSeries } from "@/lib/domain/trends";
-import { formatDate, timeSince, todayIST } from "@/lib/format";
+import { daysWaiting, formatDate, timeSince, todayIST } from "@/lib/format";
 import { deleteRecheck } from "@/app/actions/rechecks";
 import { RecheckForm } from "@/components/recheck-form";
 import { getSeries } from "@/lib/supabase/confirmed";
@@ -44,7 +44,8 @@ export default async function Today({ params, searchParams }: { params: Promise<
   // The example space (M7) is offered only until the account's first confirmed report.
   const { count: confirmedAnywhere } = latestReport ? { count: 1 } : await ctx.supabase.from("reports").select("id", { count: "exact", head: true }).eq("status", "confirmed");
   const changed = sortSeries(series.filter((s) => s.previous), "changed").slice(0, 3);
-  const label = (r: (typeof pending)[number]) => `${r.lab_name ?? "Report"} · ${r.report_date ? formatDate(r.report_date) : `added ${formatDate(r.created_at)}`}`;
+  const waited = (r: { created_at: string }) => { const d = daysWaiting(r.created_at); return d === 0 ? "added today" : `waiting ${d} ${d === 1 ? "day" : "days"}`; };
+  const label = (r: (typeof pending)[number]) => `${r.lab_name ?? "Report"} · ${r.report_date ? formatDate(r.report_date) : `added ${formatDate(r.created_at)}`} · ${waited(r)}`;
 
   return (
     <Page hero={<ProfileHero profiles={ctx.profiles} profile={profile}

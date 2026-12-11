@@ -37,7 +37,7 @@ export function rangePosition(
 // ---- Dashboard and chart helpers (pure; tested in trend-view.test.ts) ----
 
 export type SortMode = "changed" | "outside" | "az" | "group";
-export const SORT_MODES: SortMode[] = ["changed", "outside", "az", "group"];
+export const SORT_MODES: SortMode[] = ["group", "changed", "outside", "az"]; // first = default (panels, ruled by the panel review)
 
 type Sortable = { name: string; category: string; latest: { position: Position | null; value: number | null }; previous: { value: number | null } | null };
 

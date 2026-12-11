@@ -3,21 +3,21 @@ import { notFound } from "next/navigation";
 import { ProfileTabs, ResultsViews } from "@/components/app-hero";
 import { Icon } from "@/components/icon";
 import { ProfileHero } from "@/components/profile-hero";
-import { SideBySide, TrendCard } from "@/components/results";
+import { chartPoints, SideBySide, TrendCard } from "@/components/results";
 import { EmptyState, H2, Page } from "@/components/ui";
 import { SORT_MODES, sortSeries, type SortMode } from "@/lib/domain/trends";
 import { formatDate } from "@/lib/format";
 import { getSeries, type Series } from "@/lib/supabase/confirmed";
 import { getContext } from "@/lib/supabase/context";
 
-const SORT_LABELS: Record<SortMode, string> = { changed: "Changed most", outside: "Outside the report’s range", az: "A–Z", group: "By group" };
+const SORT_LABELS: Record<SortMode, string> = { changed: "Changed most", outside: "Outside the report’s range", az: "A–Z", group: "By panel" };
 
 export const metadata = { title: "Results" };
 
 export default async function Results({ params, searchParams }: { params: Promise<{ profileId: string }>; searchParams: Promise<{ sort?: string }> }) {
   const { profileId } = await params;
   const { sort: sortParam } = await searchParams;
-  const sort: SortMode = SORT_MODES.find((m) => m === sortParam) ?? "changed";
+  const sort: SortMode = SORT_MODES.find((m) => m === sortParam) ?? SORT_MODES[0];
   const ctx = await getContext();
   const profile = ctx.profiles.find((p) => p.id === profileId);
   if (!profile) notFound(); // RLS already hides other people's profiles; this covers bad links
@@ -27,7 +27,10 @@ export default async function Results({ params, searchParams }: { params: Promis
   ]);
   const confirmed = (reports ?? []).filter((r) => r.status === "confirmed");
   const latestReport = confirmed[0];
-  const sorted = sortSeries(series, sort);
+  // One result, or no numbers: nothing to trend yet, so these sit collapsed under the panels.
+  const quiet = (s: Series) => s.points.length === 1 || chartPoints(s).length === 0;
+  const sorted = sortSeries(series, sort).filter((s) => !quiet(s));
+  const collapsed = sortSeries(series.filter(quiet), "az");
   const groups: [string, Series[]][] = sort === "group"
     ? [...new Set(sorted.map((s) => s.category))].map((c) => [c, sorted.filter((s) => s.category === c)])
     : [["", sorted]];
@@ -62,6 +65,12 @@ export default async function Results({ params, searchParams }: { params: Promis
                 <ul className={grid}>{items.map((s) => <TrendCard key={s.key} s={s} profileId={profile.id} />)}</ul>
               </div>
             ))}
+            {collapsed.length > 0 && (
+              <details className="mt-6 rounded-block border-2 border-surface">
+                <summary className="flex min-h-12 cursor-pointer items-center gap-2 px-4 font-bold"><Icon name="chevronDown" />One result so far, or not a number ({collapsed.length})</summary>
+                <ul className={`${grid} p-3`}>{collapsed.map((s) => <TrendCard key={s.key} s={s} profileId={profile.id} />)}</ul>
+              </details>
+            )}
           </section>
         )}
 

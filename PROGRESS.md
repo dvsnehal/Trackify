@@ -19,7 +19,7 @@ For a future Claude session: continue the Panel plan from the first unchecked it
 - [x] 1. Subtitle (M1): TAGLINE in lib/strings.ts, sign-in, metadata, manifest
 - [x] 2. Today / Results / Doctor sheet navigation, bottom bar on mobile, redirects (M8)
 - [x] 3. "What else changed around this time" (M3): test detail page, aroundThisTime in lib/domain/trends.ts
-- [ ] 4. Panels by default, singles and qualitative collapsed
+- [x] 4. Panels by default ("By panel" = test category), singles and qualitative collapsed
 - [ ] 5. Loading skeletons
 - [ ] 6. Recheck dates set by doctor/user (M4)
 - [ ] 7. Confirm: PDF side by side, confidence highlighting, type-ahead matching

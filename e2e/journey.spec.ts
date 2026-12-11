@@ -42,7 +42,7 @@ test("full journey", async ({ page, browser }) => {
 
   // Results: a trend card per test, sorted by change, with the report's own range in words not just colour
   await page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "Results" }).click();
-  await expect(page.getByRole("link", { name: "Changed most" })).toHaveAttribute("aria-current", "true");
+  await expect(page.getByRole("link", { name: "By panel" })).toHaveAttribute("aria-current", "true");
   await expect(page.getByText(/(Above|Below) the report’s range/).first()).toBeVisible();
   await expect(page.getByText(/since first result/).first()).toBeVisible();
   await page.getByRole("link", { name: "A–Z" }).click();

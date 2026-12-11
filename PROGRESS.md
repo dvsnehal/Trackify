@@ -11,7 +11,23 @@ For the owner, in this order:
 
 Trend dashboard shipped 11 Dec 2026 (trend cards, sort chips, fitted axes, thresholds, time window, unit-mismatch note, doctor-sheet mini charts, "Last time" on Confirm). Not verified: a real phone, print on paper.
 
-For a future Claude session: nothing is in progress. New work starts from a request. Use the project skills in `.claude/skills/` (add-lab-test, run-extraction-eval, release-checklist).
+Panel review (11 Dec 2026) is being worked through in order; see "Panel plan" below.
+
+For a future Claude session: continue the Panel plan from the first unchecked item. New work starts from a request. Use the project skills in `.claude/skills/` (add-lab-test, run-extraction-eval, release-checklist).
+## Panel plan (from the panel decisions, 11 Dec 2026)
+- [x] 0. P0: IDs / personal data in lab_name: cleanLabName at extraction + repair migration
+- [ ] 1. Subtitle (M1)
+- [ ] 2. Today / Results / Doctor sheet navigation, bottom bar on mobile, redirects (M8)
+- [ ] 3. "What else changed around this time" (M3)
+- [ ] 4. Panels by default, singles and qualitative collapsed
+- [ ] 5. Loading skeletons
+- [ ] 6. Recheck dates set by doctor/user (M4)
+- [ ] 7. Confirm: PDF side by side, confidence highlighting, type-ahead matching
+- [ ] 8. Critical values mechanism, empty list until a clinician reviews (M5)
+- [ ] 9. Patient consent + attestation, sensitive tests hidden (M6)
+- [ ] 10. Example space "Meena (example)" (M7)
+- [ ] 11. Photo intake
+- [ ] 12. Structured medicines, pending nudges, expiring doctor-sheet link / QR
 ## In progress (partial work)
 None.
 ## Milestones

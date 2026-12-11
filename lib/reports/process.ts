@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { extractReport, mapTestName, usingRealProvider, type AiRun } from "@/lib/ai/aiService";
 import { normalizeAlias } from "@/lib/normalize/alias";
 import { dropRepeatedLines } from "@/lib/pdf/extract";
-import { redact } from "@/lib/security/redaction";
+import { cleanLabName, redact } from "@/lib/security/redaction";
 import { errorCode, log } from "@/lib/security/log";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Database, Json } from "@/lib/supabase/database.types";
@@ -70,7 +70,7 @@ export async function extractIntoDrafts(supabase: Db, report: { id: string; prof
     const collected = plausibleDate(extraction.output.collected_date);
     const reported = plausibleDate(extraction.output.report_date);
     await supabase.from("reports").update({
-      status: "needs_review", lab_name: extraction.output.lab_name, report_date: collected ?? reported, collected_at: collected,
+      status: "needs_review", lab_name: cleanLabName(extraction.output.lab_name), report_date: collected ?? reported, collected_at: collected,
     }).eq("id", report.id).eq("status", "extracting");
   } catch (e) {
     log("extraction_failed", { report_id: report.id, code: errorCode(e) });

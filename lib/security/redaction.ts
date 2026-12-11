@@ -71,3 +71,15 @@ export function looksLikeSomeoneElse(header: PatientHeader, profileName: string)
   if (!printed.size || !profile.size) return false;
   return ![...printed].some((w) => profile.has(w));
 }
+
+// P0 (panel review): the AI sometimes copies header text (IDs, file names, redaction marks) into
+// lab_name, which is shown everywhere and exported. Keep a lab name only when it looks like a
+// name; otherwise null, and the person types it on the Confirm screen. Same rule in the repair
+// migration 20261211000100_lab_name_repair.sql.
+export function cleanLabName(raw: string | null | undefined): string | null {
+  const name = (raw ?? "").replace(/\s+/g, " ").trim();
+  if (name.length < 3 || name.length > 80) return null;
+  if (name.includes(MARK) || /\d{5,}/.test(name) || /[@\[\]{}<>|\\/_]/.test(name) || /\.(pdf|jpe?g|png|heic)\b/i.test(name)) return null;
+  if ((name.match(/[A-Za-z]/g) ?? []).length < 3) return null;
+  return redact(name) === name ? name : null; // a phone, email or titled person's name inside it
+}

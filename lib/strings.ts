@@ -5,6 +5,8 @@ export const DISCLAIMER =
   "This app organises your lab reports. It is not medical advice. Always discuss your results with a qualified doctor.";
 
 export const APP_NAME = "Report Tracker";
+// Panel ruling M1: keep the name for this build; subtitle below. Name test before public launch (NEEDS_FROM_OWNER.md).
+export const TAGLINE = "Your family\u2019s lab reports, between doctor visits.";
 
 export const POSITION_WORDS = { within: "Within range", above: "Above range", below: "Below range" } as const;
 export const RANGE_CHIP = { within: "Within the report\u2019s range", above: "Above the report\u2019s range", below: "Below the report\u2019s range" } as const;

@@ -1,3 +1,4 @@
+import { TAGLINE } from "@/lib/strings";
 import type { MetadataRoute } from "next";
 
 // share_target lets Android "Share -> Report Tracker" send a PDF straight in once the app is
@@ -6,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Report Tracker",
     short_name: "Reports",
-    description: "Keep your lab reports in one place and see how each result changes over time.",
+    description: TAGLINE,
     start_url: "/",
     scope: "/",
     display: "standalone",

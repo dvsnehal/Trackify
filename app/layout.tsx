@@ -1,3 +1,4 @@
+import { TAGLINE } from "@/lib/strings";
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import { cookies } from "next/headers";
@@ -9,7 +10,7 @@ const body = Figtree({ subsets: ["latin"], variable: "--font-figtree", display: 
 
 export const metadata: Metadata = {
   title: { default: "Report Tracker", template: "%s · Report Tracker" },
-  description: "Keep your lab reports in one place and see how each result changes over time.",
+  description: TAGLINE,
   applicationName: "Report Tracker",
   appleWebApp: { capable: true, title: "Report Tracker", statusBarStyle: "default" },
   robots: { index: false, follow: false }, // private health app: never indexed

@@ -16,7 +16,7 @@ Panel review (11 Dec 2026) is being worked through in order; see "Panel plan" be
 For a future Claude session: continue the Panel plan from the first unchecked item. New work starts from a request. Use the project skills in `.claude/skills/` (add-lab-test, run-extraction-eval, release-checklist).
 ## Panel plan (from the panel decisions, 11 Dec 2026)
 - [x] 0. P0: IDs / personal data in lab_name: cleanLabName at extraction + repair migration
-- [ ] 1. Subtitle (M1)
+- [x] 1. Subtitle (M1): TAGLINE in lib/strings.ts, sign-in, metadata, manifest
 - [ ] 2. Today / Results / Doctor sheet navigation, bottom bar on mobile, redirects (M8)
 - [ ] 3. "What else changed around this time" (M3)
 - [ ] 4. Panels by default, singles and qualitative collapsed

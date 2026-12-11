@@ -20,7 +20,7 @@ For a future Claude session: continue the Panel plan from the first unchecked it
 - [x] 2. Today / Results / Doctor sheet navigation, bottom bar on mobile, redirects (M8)
 - [x] 3. "What else changed around this time" (M3): test detail page, aroundThisTime in lib/domain/trends.ts
 - [x] 4. Panels by default ("By panel" = test category), singles and qualitative collapsed
-- [ ] 5. Loading skeletons
+- [x] 5. Loading skeletons (profile-level loading.tsx)
 - [ ] 6. Recheck dates set by doctor/user (M4)
 - [ ] 7. Confirm: PDF side by side, confidence highlighting, type-ahead matching
 - [ ] 8. Critical values mechanism, empty list until a clinician reviews (M5)

@@ -50,3 +50,12 @@ In the Supabase dashboard, under Authentication:
 ## 5. Decisions that need a lawyer
 
 Everything marked **NEEDS LEGAL REVIEW** in `docs/PRIVACY.md`.
+
+## 6. From the panel review (11 Dec 2026): things only a clinician or you can do
+
+The app is built to wait for these. Nothing below is guessed by the app.
+
+- **Critical-value thresholds (a clinician).** `lib/domain/critical.ts` ships an empty, unreviewed list, so no red card can appear yet. A clinician fills in, per test: the limit, the unit (the dictionary's canonical unit), their name and the review date. Only then does the Confirm screen show the red "Please look at this before saving" card and require "I have seen this".
+- **Sentence and question templates (a clinician).** Every summary sentence (`lib/domain/summary.ts`) and every doctor-sheet question (`lib/domain/questions.ts`).
+- **Sensitive-test list and consent copy (a clinician).** Needed before patient consent for caregivers (panel M6) can ship.
+- **Name test (you).** Test "LabSaathi" against two care-focused names before any public launch (panel M1). The subtitle "Your family's lab reports, between doctor visits." is already in.

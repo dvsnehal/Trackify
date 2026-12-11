@@ -23,7 +23,7 @@ For a future Claude session: continue the Panel plan from the first unchecked it
 - [x] 5. Loading skeletons (profile-level loading.tsx)
 - [x] 6. Recheck dates set by doctor/user (M4): recheck_plans table + RLS tests, prompt after save, Needs you within 14 days, "N months ago"
 - [x] 7. Confirm: PDF side by side (lg+), type-ahead test matching (aliases work); confidence highlighting already existed (attention rows first). Not seen in a real browser: headless has no PDF viewer
-- [ ] 8. Critical values mechanism, empty list until a clinician reviews (M5)
+- [x] 8. Critical values (M5): mechanism + Confirm red card + server-side acknowledgement; list EMPTY until a clinician reviews. Deferred: Today card, caregiver alert
 - [ ] 9. Patient consent + attestation, sensitive tests hidden (M6)
 - [ ] 10. Example space "Meena (example)" (M7)
 - [ ] 11. Photo intake

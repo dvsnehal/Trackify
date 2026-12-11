@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { isGrounded } from "@/lib/domain/grounding";
+import { isCritical } from "@/lib/domain/critical";
 import { MAX_BYTES, splitPages } from "@/lib/pdf/extract";
 import { loadDictionary } from "@/lib/reports/dictionary";
 import { normaliseValue, resolveTestInput, type Attention } from "@/lib/reports/pipeline";
@@ -173,6 +174,10 @@ export async function saveConfirmScreen(_prev: FormState, data: FormData): Promi
   }
   if (!meta.success) return { error: "Please enter the date printed on the report." };
   if (meta.data.report_date > todayIST()) return { error: "The report date is in the future. Please check it." };
+  // Panel M5: a value past a clinician-reviewed critical limit cannot be saved unacknowledged.
+  const { data: saved } = await supabase.from("test_results").select("test_id, value_canonical, unit_canonical").eq("report_id", report.id);
+  const critical = (saved ?? []).some((r) => isCritical(r.test_id ? dict.tests.get(r.test_id)?.slug : null, r.value_canonical === null ? null : Number(r.value_canonical), r.unit_canonical));
+  if (critical && data.get("critical_ack") !== "on") return { error: "Please tick \"I have seen this\" in the red box at the top before saving." };
   const { error } = await supabase.rpc("confirm_report", { p_report: report.id });
   if (error) {
     const known: Record<string, string> = {

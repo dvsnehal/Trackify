@@ -11,6 +11,7 @@ import { todayIST } from "@/lib/format";
 import { ATTENTION_REASONS, ERRORS } from "@/lib/strings";
 import { formatDate } from "@/lib/format";
 import { bigChange, previousResult } from "@/lib/domain/trends";
+import { CRITICAL_LIST, isCritical } from "@/lib/domain/critical";
 import { normalizeAlias } from "@/lib/normalize/alias";
 import { getSeries, type Point, type Series } from "@/lib/supabase/confirmed";
 
@@ -118,6 +119,7 @@ export default async function Confirm({ params }: { params: Promise<{ id: string
   const sections = [...new Set(rest.map((r) => r.section ?? "Results"))];
   const otherPerson = text ? looksLikeSomeoneElse(parsePatientHeader(text.raw_text), profile.display_name) : false;
   const empty = rows.length === 0;
+  const critical = rows.filter((r) => isCritical(r.test_id ? defs.get(r.test_id)?.slug : null, r.value_canonical === null ? null : Number(r.value_canonical), r.unit_canonical));
 
   return (
     <ActionForm action={saveConfirmScreen}>
@@ -136,6 +138,17 @@ export default async function Confirm({ params }: { params: Promise<{ id: string
       </>} width="max-w-[1400px]">
         <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-8">
         <div className="space-y-9">
+          {critical.length > 0 && (
+            // Red is used ONLY here and for errors (panel M5): routine out-of-range values are never red.
+            <section aria-labelledby="critical" className="rounded-block border-4 border-danger bg-[#fdf0f0] p-5">
+              <h2 id="critical" className="flex items-center gap-2 font-display text-xl font-bold text-danger"><Icon name="alert" />Please look at this before saving</h2>
+              <ul className="mt-2 space-y-1">
+                {critical.map((r) => <li key={r.id}><strong>{displayName(r, defs)}</strong>: {r.value_raw}{r.unit_raw ? ` ${r.unit_raw}` : ""}{report.report_date ? `, sample date ${formatDate(report.report_date)}` : ""}</li>)}
+              </ul>
+              <p className="mt-2">{critical.length === 1 ? "This value is" : "These values are"} past a limit on the clinician-reviewed critical-value list (version {CRITICAL_LIST.version}). Check it against the PDF.</p>
+              <label className="mt-3 flex min-h-12 items-center gap-3 font-bold"><input type="checkbox" name="critical_ack" required className="size-6 shrink-0" />I have seen this</label>
+            </section>
+          )}
           {report.status === "unsupported" && <Notice tone="attention">{ERRORS.scanned}</Notice>}
           {report.status === "failed" && <Notice tone="attention"><strong>We couldn&rsquo;t read this report automatically.</strong> You can type the values in below. Open the PDF with the button above to copy from it.</Notice>}
           {otherPerson && <Notice tone="attention"><strong>This report may be for someone else.</strong> The name printed on it doesn&rsquo;t look like {profile.display_name}. If it belongs to another person, delete it here and add it under their name.</Notice>}

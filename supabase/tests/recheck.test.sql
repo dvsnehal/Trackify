@@ -15,6 +15,7 @@ create temp table ids as select
 grant select on ids to authenticated, anon;
 insert into public.organization_members (org_id, user_id, role) select org_a, 'cccccccc-1111-0000-0000-000000000001'::uuid, 'viewer' from ids;
 insert into public.profiles (id, org_id, display_name) select prof_a, org_a, 'A' from ids union all select prof_b, org_b, 'B' from ids;
+update public.profiles set consent_state = 'attested' where id in (select prof_a from ids union all select prof_b from ids); -- consent is tested in consent.test.sql
 insert into public.recheck_plans (profile_id, due_date, set_by) select prof_b, date '2027-01-01', 'doctor' from ids;
 
 set local role anon;

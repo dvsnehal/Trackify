@@ -34,6 +34,8 @@ select org_a, 'cccccccc-0000-0000-0000-000000000001'::uuid, 'viewer' from ids
 union all select org_a, 'dddddddd-0000-0000-0000-000000000001'::uuid, 'caregiver' from ids;
 
 insert into public.profiles (id, org_id, display_name) select prof_a, org_a, 'A person' from ids union all select prof_b, org_b, 'B person' from ids;
+-- These people already allowed caregivers (panel M6); consent itself is tested in consent.test.sql.
+update public.profiles set consent_state = 'attested' where id in (select prof_a from ids union all select prof_b from ids);
 insert into public.reports (id, org_id, profile_id, file_path, file_sha256, status, report_date)
 select rep_a, org_a, prof_a, org_a || '/' || prof_a || '/' || rep_a || '.pdf', 'sha-a', 'confirmed', date '2026-01-01' from ids
 union all select rep_b, org_b, prof_b, org_b || '/' || prof_b || '/' || rep_b || '.pdf', 'sha-b', 'confirmed', date '2026-01-01' from ids

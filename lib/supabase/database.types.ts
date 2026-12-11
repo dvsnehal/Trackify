@@ -167,14 +167,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"date_of_birth": string | null,"display_name": string,"guardian_attested_at": string | null,"id": string,"org_id": string,"relation_to_owner": string,"sex": string | null,"updated_at": string
+                    "consent_at": string | null,"consent_state": string,"consent_token_expires_at": string | null,"consent_token_hash": string | null,"created_at": string,"created_by": string | null,"date_of_birth": string | null,"display_name": string,"guardian_attested_at": string | null,"id": string,"org_id": string,"relation_to_owner": string,"sex": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"date_of_birth"?: string | null,"display_name": string,"guardian_attested_at"?: string | null,"id"?: string,"org_id": string,"relation_to_owner"?: string,"sex"?: string | null,"updated_at"?: string
+                    "consent_at"?: string | null,"consent_state"?: string,"consent_token_expires_at"?: string | null,"consent_token_hash"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_of_birth"?: string | null,"display_name": string,"guardian_attested_at"?: string | null,"id"?: string,"org_id": string,"relation_to_owner"?: string,"sex"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"date_of_birth"?: string | null,"display_name"?: string,"guardian_attested_at"?: string | null,"id"?: string,"org_id"?: string,"relation_to_owner"?: string,"sex"?: string | null,"updated_at"?: string
+                    "consent_at"?: string | null,"consent_state"?: string,"consent_token_expires_at"?: string | null,"consent_token_hash"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_of_birth"?: string | null,"display_name"?: string,"guardian_attested_at"?: string | null,"id"?: string,"org_id"?: string,"relation_to_owner"?: string,"sex"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -315,14 +315,14 @@ isOneToOne: false
                   ]
                 },"test_definitions": {
                   Row: {
-                    "canonical_name": string,"canonical_unit": string | null,"category": string,"created_at": string,"id": string,"loinc_code": string | null,"plain_description": string,"short_name": string,"slug": string,"updated_at": string,"value_type": string
+                    "canonical_name": string,"canonical_unit": string | null,"category": string,"created_at": string,"id": string,"loinc_code": string | null,"plain_description": string,"sensitive": boolean,"short_name": string,"slug": string,"updated_at": string,"value_type": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "canonical_name": string,"canonical_unit"?: string | null,"category": string,"created_at"?: string,"id"?: string,"loinc_code"?: string | null,"plain_description": string,"short_name": string,"slug": string,"updated_at"?: string,"value_type"?: string
+                    "canonical_name": string,"canonical_unit"?: string | null,"category": string,"created_at"?: string,"id"?: string,"loinc_code"?: string | null,"plain_description": string,"sensitive"?: boolean,"short_name": string,"slug": string,"updated_at"?: string,"value_type"?: string
                   }
                   Update: {
-                    "canonical_name"?: string,"canonical_unit"?: string | null,"category"?: string,"created_at"?: string,"id"?: string,"loinc_code"?: string | null,"plain_description"?: string,"short_name"?: string,"slug"?: string,"updated_at"?: string,"value_type"?: string
+                    "canonical_name"?: string,"canonical_unit"?: string | null,"category"?: string,"created_at"?: string,"id"?: string,"loinc_code"?: string | null,"plain_description"?: string,"sensitive"?: boolean,"short_name"?: string,"slug"?: string,"updated_at"?: string,"value_type"?: string
                   }
                   Relationships: [
                     
@@ -422,11 +422,23 @@ isOneToOne: false
             "accept_invite":
 { Args: { "p_token": string }; Returns: string
                            },
+"attest_patient_consent":
+{ Args: { "p_profile": string }; Returns: undefined
+                           },
+"can_see_profile":
+{ Args: { "p_profile": string }; Returns: boolean
+                           },
+"can_see_report":
+{ Args: { "p_report": string }; Returns: boolean
+                           },
 "can_write_org":
 { Args: { "p_org": string }; Returns: boolean
                            },
 "confirm_report":
 { Args: { "p_report": string }; Returns: undefined
+                           },
+"give_patient_consent":
+{ Args: { "p_token": string }; Returns: undefined
                            },
 "is_client":
 { Args: Record<PropertyKey, never>; Returns: boolean
@@ -437,11 +449,22 @@ isOneToOne: false
 "is_org_owner":
 { Args: { "p_org": string }; Returns: boolean
                            },
+"is_profile_steward":
+{ Args: { "p_profile": string }; Returns: boolean
+                           },
 "normalize_alias":
 { Args: { "p": string }; Returns: string
                            },
 "org_role":
 { Args: { "p_org": string }; Returns: string
+                           },
+"patient_consent_request":
+{ Args: { "p_token": string }; Returns: {
+              "family": string,"person": string
+            }[]
+                           },
+"pause_patient_consent":
+{ Args: { "p_profile": string }; Returns: undefined
                            },
 "profile_org":
 { Args: { "p_profile": string }; Returns: string
@@ -451,6 +474,9 @@ isOneToOne: false
                            },
 "report_org":
 { Args: { "p_report": string }; Returns: string
+                           },
+"request_patient_consent":
+{ Args: { "p_profile": string }; Returns: string
                            },
 "try_uuid":
 { Args: { "p": string }; Returns: string

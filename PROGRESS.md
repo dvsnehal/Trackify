@@ -24,7 +24,7 @@ For a future Claude session: continue the Panel plan from the first unchecked it
 - [x] 6. Recheck dates set by doctor/user (M4): recheck_plans table + RLS tests, prompt after save, Needs you within 14 days, "N months ago"
 - [x] 7. Confirm: PDF side by side (lg+), type-ahead test matching (aliases work); confidence highlighting already existed (attention rows first). Not seen in a real browser: headless has no PDF viewer
 - [x] 8. Critical values (M5): mechanism + Confirm red card + server-side acknowledgement; list EMPTY until a clinician reviews. Deferred: Today card, caregiver alert
-- [ ] 9. Patient consent + attestation, sensitive tests hidden (M6)
+- [x] 9. Patient consent (M6): one-time /allow link (no account), steward attestation, pause; other caregivers see nothing until then (RLS); sensitive-test flag hides whole reports from non-stewards. Consent copy is DRAFT and the sensitive list is EMPTY until a clinician supplies them
 - [x] 10. Example space "Meena (example)" (M7) — /example, read-only, from synthetic fixtures; link only on an empty Today
 - [ ] 11. Photo intake
 - [ ] 12. Structured medicines, pending nudges, expiring doctor-sheet link / QR
@@ -49,9 +49,9 @@ All run on this machine on 14 Nov 2026, after the review fixes:
 |---|---|
 | `npm run typecheck` | clean |
 | `npm run lint` | clean |
-| `npm test` | 142 / 142 (11 Dec 2026, after the trend dashboard) |
-| `npm run test:rls` | 91 / 91 |
-| `npm run test:e2e` | 5 / 5 (re-run 11 Dec 2026 after the trend dashboard) at a 360 px mobile viewport (onboarding; upload → confirm with edit, delete, duplicate, scanned, manual entry; share target; full journey with chart marker, one-page A4 doctor sheet, caregiver invite, export ZIP contents, profile and account deletion with storage emptied) |
+| `npm test` | 153 / 153 (11 Dec 2026, after panel M6) |
+| `npm run test:rls` | 116 / 116 (11 Dec 2026: + recheck plans, patient consent) |
+| `npm run test:e2e` | 6 / 6 (11 Dec 2026, after panel M6; adds patient consent) at a 360 px mobile viewport (onboarding; upload → confirm with edit, delete, duplicate, scanned, manual entry; share target; full journey with chart marker, one-page A4 doctor sheet, caregiver invite, export ZIP contents, profile and account deletion with storage emptied) |
 | axe (WCAG 2.1 A/AA) | 0 violations on every screen the e2e visits |
 | `npm run build` + bundle check | builds; no AI or service-role strings in the client bundle |
 | Production headers | CSP with nonce, X-Frame-Options, HSTS, no-store present; `/dev/*` returns 404 |

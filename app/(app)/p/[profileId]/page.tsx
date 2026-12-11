@@ -11,7 +11,7 @@ import { formatDate, timeSince, todayIST } from "@/lib/format";
 import { deleteRecheck } from "@/app/actions/rechecks";
 import { RecheckForm } from "@/components/recheck-form";
 import { getSeries } from "@/lib/supabase/confirmed";
-import { getContext } from "@/lib/supabase/context";
+import { getContext, isSteward } from "@/lib/supabase/context";
 
 export const metadata = { title: "Today" };
 
@@ -23,11 +23,14 @@ export default async function Today({ params, searchParams }: { params: Promise<
   const ctx = await getContext();
   const profile = ctx.profiles.find((p) => p.id === profileId);
   if (!profile) notFound(); // RLS already hides other people's profiles; this covers bad links
-  const [{ data: reports }, series, { data: rechecks }] = await Promise.all([
+  const [{ data: reports }, series, { data: rechecks }, { count: members }] = await Promise.all([
     ctx.supabase.from("reports").select("id, status, lab_name, report_date, created_at").eq("profile_id", profile.id).order("report_date", { ascending: false }),
     getSeries(ctx.supabase, profile.id),
     ctx.supabase.from("recheck_plans").select("id, due_date, set_by, note").eq("profile_id", profile.id).gte("due_date", todayIST()).order("due_date"),
+    ctx.supabase.from("organization_members").select("user_id", { count: "exact", head: true }).eq("org_id", profile.org_id),
   ]);
+  // Panel M6: caregivers exist but this person hasn't allowed them yet.
+  const askConsent = profile.consent_state === "pending" && (members ?? 0) > 1 && isSteward(ctx, profile);
   // A planned recheck joins "Needs you" from two weeks before its date (a date someone set, never one we chose).
   const soon = new Date(Date.parse(`${todayIST()}T12:00:00+05:30`) + 14 * 86_400_000).toISOString().slice(0, 10);
   const near = (rechecks ?? []).filter((r) => r.due_date <= soon);
@@ -55,6 +58,14 @@ export default async function Today({ params, searchParams }: { params: Promise<
             <p className="mt-1 text-muted">If they gave a date or a time frame, note it here and it will show on Today as it comes near. If not, you can skip this.</p>
             <RecheckForm profileId={profile.id} />
           </div>
+        )}
+
+        {askConsent && (
+          <Link href={`/p/${profile.id}/edit#sharing`} className="flex min-h-14 items-center gap-3 rounded-block bg-surface px-4 py-3">
+            <Icon name="user" className="shrink-0" />
+            <span className="min-w-0"><strong className="block">Ask {profile.display_name} to allow your caregivers</strong><span className="text-sm text-muted">Until then, only you see these reports</span></span>
+            <Icon name="chevronRight" className="ml-auto shrink-0" />
+          </Link>
         )}
 
         {!latestReport && pending.length === 0 ? (

@@ -39,6 +39,16 @@ export const CONSENT_POINTS = [
   { title: "You stay in control", body: "You can download everything, delete a report, a person, or your whole account at any time in Settings. You can withdraw this consent in Settings; we then stop reading new reports and offer to delete your data." },
 ] as const;
 
+// Panel M6: what the person is asked before other family caregivers see their reports.
+// DRAFT wording, waiting for clinician / legal review (NEEDS_FROM_OWNER.md section 6).
+export const PATIENT_CONSENT_DAYS = 14;
+export const PATIENT_CONSENT_POINTS = [
+  "Your lab reports are kept in this app by the family member who added you, so they can see how results change over time.",
+  "If you allow it, other family members they invited as caregivers can also see your reports and results.",
+  "Some tests may be kept from caregivers even if you allow it.",
+  "You can change your mind at any time: ask the family member who added you, and caregivers stop seeing your reports at once.",
+] as const;
+
 export const ERRORS = {
   generic: "Something went wrong on our side. Please try again in a minute.",
   rate_limited: "That's a lot of tries in a short time. Please wait a few minutes and try again.",

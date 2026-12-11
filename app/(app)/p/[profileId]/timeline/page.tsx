@@ -1,3 +1,4 @@
+import { ProfileTabs } from "@/components/app-hero";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { deleteEvent, saveEvent } from "@/app/actions/events";
@@ -52,6 +53,7 @@ export default async function Timeline({ params }: { params: Promise<{ profileId
       <p className="mt-3 max-w-[56ch] text-white/85">Reports and your own notes, newest first. Notes show as markers on every chart.</p>
     </>}>
       <div className="space-y-9">
+        <ProfileTabs profileId={profile.id} current="timeline" />
         <section aria-labelledby="add">
           <H2 id="add">Add a note</H2>
           <ActionForm action={saveEvent} className="mt-4 rounded-block bg-surface p-5">

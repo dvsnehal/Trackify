@@ -22,3 +22,18 @@ export function ProfileSwitcher({ profiles, activeId }: { profiles: P[]; activeI
     </nav>
   );
 }
+
+// Compact section switch for one person: replaces the big stacked Timeline / Doctor sheet buttons.
+export function ProfileTabs({ profileId, current }: { profileId: string; current: "trends" | "timeline" | "doctor" }) {
+  const tabs = [["trends", "Trends", ""], ["timeline", "Timeline", "/timeline"], ["doctor", "Doctor sheet", "/doctor"]] as const;
+  return (
+    <nav aria-label="Sections" className="no-print -mx-4 flex gap-1 overflow-x-auto border-b border-line px-4 md:mx-0 md:px-0">
+      {tabs.map(([id, label, path]) => (
+        <Link key={id} href={`/p/${profileId}${path}`} aria-current={id === current ? "page" : undefined}
+          className={`flex min-h-11 shrink-0 items-center border-b-[3px] px-3 font-semibold ${id === current ? "border-petrol text-ink" : "border-transparent text-muted hover:text-ink"}`}>
+          {label}
+        </Link>
+      ))}
+    </nav>
+  );
+}

@@ -32,12 +32,17 @@ test("full journey", async ({ page, browser }) => {
 
   for (const f of ["S01", "S03", "S05"]) await addReport(page, f);
 
-  // home: results grouped by position against the report's own range, with words not just colour
-  await expect(page.getByRole("heading", { name: /Outside the range on the report/ })).toBeVisible();
-  await expect(page.getByRole("heading", { name: /Within the range on the report/ })).toBeVisible();
+  // home: a trend card per test, sorted by change, with the report's own range in words not just colour
+  await expect(page.getByRole("link", { name: "Changed most" })).toHaveAttribute("aria-current", "true");
+  await expect(page.getByText(/(Above|Below) the report’s range/).first()).toBeVisible();
+  await expect(page.getByText(/since first result/).first()).toBeVisible();
+  await page.getByRole("link", { name: "A–Z" }).click();
+  await expect(page.getByRole("link", { name: "A–Z" })).toHaveAttribute("aria-current", "true");
   await expect(page.getByText("Your latest report, in words")).toBeVisible();
+  const more = page.getByText("Show more");
+  if (await more.isVisible()) await more.click(); // phones show the first bullet only
   await expect(page.getByText("Generated from your confirmed values")).toBeVisible();
-  await expect(page.getByText(/Vitamin D \(25-Hydroxy\) went up from 18.4 to 26.3 ng\/mL since 18 Nov 2025/)).toBeVisible(); // template summary from deterministic facts
+  await expect(page.getByText(/Vitamin D \(25-Hydroxy\) went up from 18.4 to 26.3 ng\/mL since 18 Nov 2025/).filter({ visible: true })).toBeVisible(); // template summary from deterministic facts
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);
 
@@ -65,8 +70,9 @@ test("full journey", async ({ page, browser }) => {
 
   // doctor sheet: fixed questions, disclaimer, fits one A4 page
   await page.getByRole("link", { name: /results$/ }).click();
-  await page.getByRole("link", { name: "Doctor visit sheet" }).click();
-  await page.getByLabel("From").fill("2025-01-01");
+  await expect(page.getByRole("link", { name: "Changed most" })).toBeVisible(); // back on the dashboard
+  await page.getByRole("link", { name: "Doctor sheet" }).click();
+  await page.getByLabel("From", { exact: true }).fill("2025-01-01");
   await page.getByRole("button", { name: "Update the sheet" }).click();
   await expect(page.getByText("When should I repeat these tests?")).toBeVisible();
   await expect(page.locator("#sheet").getByText("It is not medical advice")).toBeVisible();

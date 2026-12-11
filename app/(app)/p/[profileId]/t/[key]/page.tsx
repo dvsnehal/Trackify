@@ -1,12 +1,14 @@
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/icon";
-import { changeText, pointText, rangeText } from "@/components/results";
+import { ProfileTabs } from "@/components/app-hero";
+import { changeText, chartPoints, latestBand, pointText, rangeText } from "@/components/results";
 import { TrendChart } from "@/components/trend-chart";
 import { Block, ButtonLink, H1, H2, Notice, Page, PositionTag, Ruler } from "@/components/ui";
 import { formatDate, formatNumber } from "@/lib/format";
 import { getSeries } from "@/lib/supabase/confirmed";
 import { getContext } from "@/lib/supabase/context";
 import { EVENT_TYPES } from "@/lib/strings";
+import { parseThresholds, unitMismatches } from "@/lib/domain/trends";
 
 const ts = (d: string) => Date.parse(`${d}T12:00:00+05:30`);
 
@@ -22,12 +24,15 @@ export default async function TestDetail({ params }: { params: Promise<{ profile
   const s = series.find((x) => x.key === decodeURIComponent(key));
   if (!s) notFound();
 
-  const chartable = s.points.filter((p) => p.comparable && !p.comparator); // "<0.5" is a limit, not a measurement
-  const left = s.points.length - chartable.length;
+  const chartable = chartPoints(s);
+  const mismatched = unitMismatches(s.points, s.unit); // never joined into one line
+  const left = s.points.filter((x) => !chartable.includes(x) && !(x.value !== null && x.unit !== s.unit)).length;
   const p = s.latest;
   const range = rangeText(p);
   const ranges = new Set(chartable.map((x) => `${x.refLow}|${x.refHigh}`));
-  const band = p.comparable && (p.refLow !== null || p.refHigh !== null) ? { low: p.refLow, high: p.refHigh } : null;
+  const band = latestBand(s);
+  // "Non-diabetic < 5.7 / Pre-diabetic 5.7 - 6.4 / ..." -> labelled lines, only when it parses cleanly.
+  const thresholds = !band && p.comparable ? parseThresholds(p.refText) ?? [] : [];
   const rows = [...s.points].reverse();
   const change = changeText(s);
 
@@ -44,6 +49,7 @@ export default async function TestDetail({ params }: { params: Promise<{ profile
       </div>
     </>}>
       <div className="space-y-9">
+        <ProfileTabs profileId={profile.id} current="trends" />
         {(change || p.position) && (
           <p className="max-w-[60ch] text-lg">
             {change && change !== "First result" ? `${change}. ` : ""}
@@ -51,18 +57,23 @@ export default async function TestDetail({ params }: { params: Promise<{ profile
           </p>
         )}
 
-        {chartable.length >= 2 ? (
+        {chartable.length >= 1 ? (
           <section aria-label="Chart" className="rounded-block border-2 border-surface p-3 md:p-6">
-            <TrendChart name={s.name} unit={s.unit} band={band}
-              points={chartable.map((x) => ({ t: ts(x.date), date: x.date, value: x.value!, lab: x.lab, label: pointText(x) }))}
+            <TrendChart name={s.name} unit={s.unit} band={band} thresholds={thresholds}
+              points={chartable.map((x) => ({ t: ts(x.date), date: x.date, value: x.value!, lab: x.lab, label: pointText(x), range: rangeText(x) }))}
               events={(events ?? []).map((e) => ({ t: ts(e.event_date), label: e.label }))} />
-            {band && ranges.size > 1 && <p className="mt-2 text-sm text-muted">The shaded band is the range printed on your latest report. Earlier reports printed a different range; see the table.</p>}
+            {chartable.length === 1 && <p className="mt-2 text-muted">First result, the trend starts with your next report.</p>}
+            {band && ranges.size > 1 && <p className="mt-2 text-sm text-muted">The shaded band is the range printed on your latest report. Earlier reports printed a different range: tap a point to see that report&rsquo;s range, or see the table.</p>}
+            {thresholds.length > 0 && <p className="mt-2 text-sm text-muted">Lines show the thresholds printed on your latest report: {p.refText}</p>}
           </section>
         ) : (
-          <Notice>{chartable.length === 1 ? "There is one result so far. A chart appears once there are two." : "These results aren't numbers, so there is no chart. They are listed below."}</Notice>
+          <Notice>These results aren&rsquo;t numbers, so there is no chart. They are listed below.</Notice>
+        )}
+        {mismatched.length > 0 && (
+          <Notice tone="attention">Some results were reported in a different unit ({mismatched.join(", ")}) from the latest one ({s.unit ?? "no unit"}). They are not joined to this line; they are in the table below as printed.</Notice>
         )}
         {left > 0 && chartable.length > 0 && (
-          <Notice tone="attention">{left} {left === 1 ? "result is" : "results are"} not on the chart because {left === 1 ? "it was" : "they were"} reported in a different unit, as a limit such as &ldquo;less than&rdquo;, or not as a number. {left === 1 ? "It is" : "They are"} in the table below as printed.</Notice>
+          <Notice tone="attention">{left} {left === 1 ? "result is" : "results are"} not on the chart because {left === 1 ? "it was" : "they were"} reported as a limit such as &ldquo;less than&rdquo;, or not as a number. {left === 1 ? "It is" : "They are"} in the table below as printed.</Notice>
         )}
 
         <div className="grid gap-9 md:grid-cols-[1.5fr_1fr]">

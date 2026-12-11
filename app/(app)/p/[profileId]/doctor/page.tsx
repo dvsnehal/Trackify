@@ -1,28 +1,16 @@
+import { ProfileTabs } from "@/components/app-hero";
 import { notFound } from "next/navigation";
 import { ButtonLink, buttonClass, Disclaimer, H1, H2, Notice, Page } from "@/components/ui";
-import { pointText, rangeText } from "@/components/results";
+import { chartPoints, pointText, rangeText } from "@/components/results";
+import { MiniTrend } from "@/components/mini-trend";
 import { selectQuestions } from "@/lib/domain/questions";
 import { ageInYears, formatDate, todayIST } from "@/lib/format";
-import { getSeries, type Point, type Series } from "@/lib/supabase/confirmed";
+import { getSeries, type Series } from "@/lib/supabase/confirmed";
 import { getContext } from "@/lib/supabase/context";
 import { EVENT_TYPES } from "@/lib/strings";
 import { SheetActions } from "./actions";
 
 export const metadata = { title: "Doctor visit sheet" };
-
-// A plain SVG polyline: no client code, so print never depends on a chart library laying out.
-function Sparkline({ points }: { points: Point[] }) {
-  const vals = points.map((p) => p.value!);
-  if (vals.length < 2) return null;
-  const min = Math.min(...vals), max = Math.max(...vals), span = max - min || 1;
-  const xy = vals.map((v, i) => [4 + (i * 92) / (vals.length - 1), 26 - ((v - min) / span) * 22] as const);
-  return (
-    <svg viewBox="0 0 100 30" className="h-8 w-24 shrink-0" aria-hidden="true">
-      <polyline points={xy.map((p) => p.join(",")).join(" ")} fill="none" stroke="#0c3b4a" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
-      {xy.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i === xy.length - 1 ? 3 : 2} fill="#0c3b4a" />)}
-    </svg>
-  );
-}
 
 const oneYearAgo = () => { const [y, m, d] = todayIST().split("-"); return `${Number(y) - 1}-${m}-${d}`; };
 
@@ -59,6 +47,7 @@ export default async function DoctorSheet({ params, searchParams }: { params: Pr
       <p className="mt-3 max-w-[56ch] text-white/85">One page to take to an appointment: recent results, your notes, and questions to ask.</p>
     </>}>
       <div className="space-y-9">
+        <ProfileTabs profileId={profile.id} current="doctor" />
         {available.length === 0 ? (
           <Notice>There are no saved results between {formatDate(from)} and {formatDate(to)}. Add a report, or choose different dates below.</Notice>
         ) : null}
@@ -95,12 +84,12 @@ export default async function DoctorSheet({ params, searchParams }: { params: Pr
               {chosen.map((s) => {
                 const pts = inRange(s).slice(-5);
                 const last = pts[pts.length - 1];
+                const line = inRange(s).filter((p) => chartPoints(s).includes(p));
+                const band = last.comparable && (last.refLow !== null || last.refHigh !== null) ? { low: last.refLow, high: last.refHigh } : null;
                 return (
                   <li key={s.key} className="break-inside-avoid border-b border-line pb-3">
-                    <div className="flex items-start justify-between gap-3">
-                      <p className="font-bold print:text-[10pt]">{s.name}{s.unit && <span className="font-normal text-muted"> · {s.unit}</span>}</p>
-                      <Sparkline points={pts.filter((p) => p.comparable && !p.comparator)} />
-                    </div>
+                    <p className="font-bold print:text-[10pt]">{s.name}{s.unit && <span className="font-normal text-muted"> · {s.unit}</span>}</p>
+                    {line.length > 0 && <div className="mt-1 max-w-sm print:max-w-[62mm]"><MiniTrend points={line} band={band} /></div>}
                     <table className="mt-1 w-full text-sm print:text-[9pt]">
                       <thead className="sr-only"><tr><th>Date</th><th>Result</th><th>Position</th></tr></thead>
                       <tbody>

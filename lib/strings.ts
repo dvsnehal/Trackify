@@ -7,6 +7,7 @@ export const DISCLAIMER =
 export const APP_NAME = "Report Tracker";
 
 export const POSITION_WORDS = { within: "Within range", above: "Above range", below: "Below range" } as const;
+export const RANGE_CHIP = { within: "Within the report\u2019s range", above: "Above the report\u2019s range", below: "Below the report\u2019s range" } as const;
 export const DIRECTION_WORDS = { up: "Up from", down: "Down from", same: "Same as" } as const;
 
 export const RELATIONS = ["Self", "Mother", "Father", "Spouse", "Child", "Grandparent", "Other"] as const;

@@ -9,6 +9,8 @@ For the owner, in this order:
 4. Create a private GitHub repository and push, so CI runs for the first time (NEEDS_FROM_OWNER.md section 3).
 5. Before anyone outside the family uses it: docs/PRODUCTION.md.
 
+Trend dashboard shipped 11 Dec 2026 (trend cards, sort chips, fitted axes, thresholds, time window, unit-mismatch note, doctor-sheet mini charts, "Last time" on Confirm). Not verified: a real phone, print on paper.
+
 For a future Claude session: nothing is in progress. New work starts from a request. Use the project skills in `.claude/skills/` (add-lab-test, run-extraction-eval, release-checklist).
 ## In progress (partial work)
 None.
@@ -31,9 +33,9 @@ All run on this machine on 14 Nov 2026, after the review fixes:
 |---|---|
 | `npm run typecheck` | clean |
 | `npm run lint` | clean |
-| `npm test` | 130 / 130 |
+| `npm test` | 142 / 142 (11 Dec 2026, after the trend dashboard) |
 | `npm run test:rls` | 91 / 91 |
-| `npm run test:e2e` | 5 / 5 at a 360 px mobile viewport (onboarding; upload → confirm with edit, delete, duplicate, scanned, manual entry; share target; full journey with chart marker, one-page A4 doctor sheet, caregiver invite, export ZIP contents, profile and account deletion with storage emptied) |
+| `npm run test:e2e` | 5 / 5 (re-run 11 Dec 2026 after the trend dashboard) at a 360 px mobile viewport (onboarding; upload → confirm with edit, delete, duplicate, scanned, manual entry; share target; full journey with chart marker, one-page A4 doctor sheet, caregiver invite, export ZIP contents, profile and account deletion with storage emptied) |
 | axe (WCAG 2.1 A/AA) | 0 violations on every screen the e2e visits |
 | `npm run build` + bundle check | builds; no AI or service-role strings in the client bundle |
 | Production headers | CSP with nonce, X-Frame-Options, HSTS, no-store present; `/dev/*` returns 404 |

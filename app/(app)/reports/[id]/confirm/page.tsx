@@ -9,6 +9,10 @@ import { getContext } from "@/lib/supabase/context";
 import type { Database } from "@/lib/supabase/database.types";
 import { todayIST } from "@/lib/format";
 import { ATTENTION_REASONS, ERRORS } from "@/lib/strings";
+import { formatDate } from "@/lib/format";
+import { bigChange, previousResult } from "@/lib/domain/trends";
+import { normalizeAlias } from "@/lib/normalize/alias";
+import { getSeries, type Point, type Series } from "@/lib/supabase/confirmed";
 
 export const metadata = { title: "Check these values" };
 
@@ -18,7 +22,21 @@ function displayName(row: Row, defs: Map<string, TestDefinition>): string {
   return row.test_id ? defs.get(row.test_id)?.canonical_name ?? row.original_name : row.original_name;
 }
 
-function ResultCard({ row, defs, all }: { row: Row; defs: Map<string, TestDefinition>; all: TestDefinition[] }) {
+type Last = { text: string; date: string; big: boolean };
+
+// The previous confirmed result for this row's test, matched the way getSeries keys a series.
+// Shown as printed on that report. The 3x hint compares only numbers in the same unit.
+function lastTime(row: Row, series: Series[], reportDate: string | null): Last | null {
+  const key = row.test_id ?? `n-${normalizeAlias(row.original_name).replace(/ /g, "-")}`;
+  const s = series.find((x) => x.key === key);
+  const prev: Point | null = s ? previousResult(s.points, reportDate) : null;
+  if (!prev) return null;
+  const now = row.value_canonical === null ? null : Number(row.value_canonical);
+  const big = now !== null && prev.value !== null && !prev.comparator && row.unit_canonical === prev.unit && bigChange(now, prev.value);
+  return { text: `${prev.rawValue}${prev.rawUnit ? ` ${prev.rawUnit}` : ""}`, date: prev.date, big };
+}
+
+function ResultCard({ row, defs, all, last }: { row: Row; defs: Map<string, TestDefinition>; all: TestDefinition[]; last: Last | null }) {
   const needsLook = !row.edited_by_user && row.attention.length > 0;
   const reasons = needsLook ? (row.attention as (keyof typeof ATTENTION_REASONS)[]) : [];
   const name = displayName(row, defs);
@@ -46,6 +64,12 @@ function ResultCard({ row, defs, all }: { row: Row; defs: Map<string, TestDefini
           <input id={`unit:${row.id}`} name={`unit:${row.id}`} defaultValue={row.unit_raw ?? ""} maxLength={40} autoComplete="off" className={inputClass} />
         </div>
       </div>
+      {last && (
+        <p className="mt-2 text-sm text-muted">
+          Last time: <strong className="text-ink">{last.text}</strong> on {formatDate(last.date)}
+          {last.big && <span className="mt-1 flex items-start gap-1.5 font-semibold text-ink"><Icon name="alert" size={16} className="mt-0.5 shrink-0 text-above" />Big change, check this against the PDF</span>}
+        </p>
+      )}
       <div className="mt-3">
         <label htmlFor={`range:${row.id}`} className="mb-1 block text-sm font-semibold text-muted">Range printed on the report<span className="sr-only"> for {name}</span></label>
         <input id={`range:${row.id}`} name={`range:${row.id}`} defaultValue={row.ref_text ?? ""} maxLength={300} autoComplete="off" placeholder="None printed" className={`${inputClass} text-base`} />
@@ -80,12 +104,14 @@ export default async function Confirm({ params }: { params: Promise<{ id: string
   const profile = ctx.profiles.find((p) => p.id === report.profile_id);
   if (!profile) notFound();
 
-  const [{ data: results }, { data: text }, dict, signed] = await Promise.all([
+  const [{ data: results }, { data: text }, dict, signed, series] = await Promise.all([
     supabase.from("test_results").select("*").eq("report_id", id).order("sort_order"),
     supabase.from("report_texts").select("raw_text").eq("report_id", id).maybeSingle(),
     loadDictionary(supabase),
     supabase.storage.from("reports").createSignedUrl(report.file_path, 300), // 5 minutes (§6)
+    getSeries(supabase, report.profile_id), // confirmed values only (§5.8)
   ]);
+  const last = (r: Row) => lastTime(r, series, report.report_date);
   const rows = results ?? [];
   const defs = new Map(dict.definitions.map((d) => [d.id, d]));
   const attention = rows.filter((r) => !r.edited_by_user && r.attention.length > 0);
@@ -117,13 +143,13 @@ export default async function Confirm({ params }: { params: Promise<{ id: string
           {attention.length > 0 && (
             <section aria-labelledby="attn">
               <H2 id="attn" count={attention.length}>Please check these first</H2>
-              <ul className="mt-4 grid gap-3 md:grid-cols-2">{attention.map((r) => <ResultCard key={r.id} row={r} defs={defs} all={dict.definitions} />)}</ul>
+              <ul className="mt-4 grid gap-3 md:grid-cols-2">{attention.map((r) => <ResultCard key={r.id} row={r} defs={defs} all={dict.definitions} last={last(r)} />)}</ul>
             </section>
           )}
           {sections.map((s) => (
             <section key={s} aria-labelledby={`sec-${s}`}>
               <H2 id={`sec-${s}`}>{s.length > 3 && s === s.toUpperCase() ? s.charAt(0) + s.slice(1).toLowerCase() : s}</H2>
-              <ul className="mt-4 grid gap-3 md:grid-cols-2">{rest.filter((r) => (r.section ?? "Results") === s).map((r) => <ResultCard key={r.id} row={r} defs={defs} all={dict.definitions} />)}</ul>
+              <ul className="mt-4 grid gap-3 md:grid-cols-2">{rest.filter((r) => (r.section ?? "Results") === s).map((r) => <ResultCard key={r.id} row={r} defs={defs} all={dict.definitions} last={last(r)} />)}</ul>
             </section>
           ))}
 

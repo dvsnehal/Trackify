@@ -30,7 +30,19 @@ test("full journey", async ({ page, browser }) => {
   await page.getByLabel("Date of birth (optional)").fill("1968-02-11");
   await page.getByRole("button", { name: "Continue" }).click();
 
+  // M7: a read-only example space until the first confirmed report
+  await page.getByRole("link", { name: "See an example with made-up values" }).click();
+  await expect(page.getByRole("heading", { name: "Meena (example)" })).toBeVisible();
+  await expect(page.getByText(/Example only: made-up values/)).toBeVisible();
+  await expect(page.getByText("Vitamin D (25-Hydroxy)").first()).toBeVisible();
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+  await page.getByRole("link", { name: "Back to your own space" }).click();
+
   for (const f of ["S01", "S03", "S05"]) await addReport(page, f);
+  await page.goto("/example"); // gone after the first confirmed report
+  await expect(page).not.toHaveURL(/\/example/);
+  await page.goBack();
 
   // Today: what needs you, the latest report in words, the biggest changes
   await expect(page.getByRole("heading", { name: /Needs you/ })).toBeVisible();

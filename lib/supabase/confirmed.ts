@@ -48,9 +48,17 @@ export async function getSeries(supabase: SupabaseClient<Database>, profileId: s
     supabase.from("test_definitions").select("id, canonical_name, category, plain_description"),
   ]);
   if (error) throw new Error("results_unavailable");
-  const defById = new Map((defs ?? []).map((d) => [d.id, d]));
+  return buildSeries(rows ?? [], defs ?? []);
+}
+
+type Def = { id: string; canonical_name: string; category: string; plain_description: string | null };
+type ResultRow = Database["public"]["Views"]["confirmed_results"]["Row"];
+
+// Pure: rows (oldest first) -> one series per test. Also used by the read-only example space.
+export function buildSeries(rows: ResultRow[], defs: Def[]): Series[] {
+  const defById = new Map(defs.map((d) => [d.id, d]));
   const groups = new Map<string, Series>();
-  for (const r of rows ?? []) {
+  for (const r of rows) {
     const def = r.test_id ? defById.get(r.test_id) : undefined;
     const key = r.test_id ?? `n-${normalizeAlias(r.original_name ?? "").replace(/ /g, "-")}`;
     const comparator = r.comparator as Comparator | null;

@@ -63,13 +63,19 @@ export function ChangeLine({ s }: { s: Series }) {
   );
 }
 
-export function TrendCard({ s, profileId }: { s: Series; profileId: string }) {
+// profileId null = read-only (the example space): same card, no link.
+function CardFrame({ href, children }: { href: string | null; children: React.ReactNode }) {
+  const cls = "flex h-full flex-col rounded-block bg-surface p-4";
+  return href ? <Link href={href} className={`${cls} transition-transform duration-200 hover:-translate-y-0.5`}>{children}</Link> : <div className={cls}>{children}</div>;
+}
+
+export function TrendCard({ s, profileId }: { s: Series; profileId: string | null }) {
   const p = s.latest;
   const pts = chartPoints(s);
   const range = rangeText(p);
   return (
     <li>
-      <Link href={`/p/${profileId}/t/${s.key}`} className="flex h-full flex-col rounded-block bg-surface p-4 transition-transform duration-200 hover:-translate-y-0.5">
+      <CardFrame href={profileId ? `/p/${profileId}/t/${s.key}` : null}>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-lg font-bold leading-snug [overflow-wrap:anywhere]">{s.name}</p>
@@ -88,7 +94,7 @@ export function TrendCard({ s, profileId }: { s: Series; profileId: string }) {
           <RangeChip position={p.position} />
           {!p.position && range && <span className="[overflow-wrap:anywhere]">Report&rsquo;s range: {range}</span>}
         </p>
-      </Link>
+      </CardFrame>
     </li>
   );
 }

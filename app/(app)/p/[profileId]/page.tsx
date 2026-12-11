@@ -38,6 +38,8 @@ export default async function Today({ params, searchParams }: { params: Promise<
     ? await ctx.supabase.from("report_summaries").select("text").eq("report_id", latestReport.id).maybeSingle()
     : { data: null };
   const bullets = summary ? summaryBullets(summary.text) : [];
+  // The example space (M7) is offered only until the account's first confirmed report.
+  const { count: confirmedAnywhere } = latestReport ? { count: 1 } : await ctx.supabase.from("reports").select("id", { count: "exact", head: true }).eq("status", "confirmed");
   const changed = sortSeries(series.filter((s) => s.previous), "changed").slice(0, 3);
   const label = (r: (typeof pending)[number]) => `${r.lab_name ?? "Report"} · ${r.report_date ? formatDate(r.report_date) : `added ${formatDate(r.created_at)}`}`;
 
@@ -58,6 +60,7 @@ export default async function Today({ params, searchParams }: { params: Promise<
         {!latestReport && pending.length === 0 ? (
           <EmptyState title="Add your first report">
             Press <strong>Add report</strong> at the top and choose the PDF the lab sent, for example the one that came on WhatsApp. We read the values, you check them against the report, and only then are they saved. Each test&rsquo;s trend starts from there.
+            {!confirmedAnywhere && <> <Link href="/example" className="font-bold text-petrol underline underline-offset-4">See an example with made-up values</Link>.</>}
           </EmptyState>
         ) : (
           <section aria-labelledby="needs">

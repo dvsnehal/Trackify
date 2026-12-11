@@ -102,3 +102,12 @@ export function buildDraftRows(
 export function unknownNames(extracted: ExtractedResult[], dict: Dictionary): string[] {
   return [...new Set(extracted.filter((r) => lookupAlias(r.name, dict.aliases).kind === "none").map((r) => r.name))];
 }
+
+// Type-ahead on the Confirm screen (panel review): the person types or picks a test. Accept a test
+// id, a canonical name (any case) or a curated alias ("Hb"). "" = keep the printed name.
+// undefined = nothing we know: the caller asks the person to pick from the list.
+export function resolveTestInput(typed: string, definitions: { id: string; canonical_name: string }[], aliases: AliasMap): string | null | undefined {
+  const t = typed.trim();
+  if (!t) return null;
+  return definitions.find((d) => d.id === t || d.canonical_name.toLowerCase() === t.toLowerCase())?.id ?? aliases.get(normalizeAlias(t)) ?? undefined;
+}

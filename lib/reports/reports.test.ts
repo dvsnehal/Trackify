@@ -4,7 +4,7 @@ import { dropRepeatedLines, quickCheck, readPdf } from "@/lib/pdf/extract";
 import { looksLikeSomeoneElse, parsePatientHeader, redact } from "@/lib/security/redaction";
 import { isGrounded } from "@/lib/domain/grounding";
 import { ruleBasedExtract } from "@/lib/ai/providers/mock";
-import { buildDraftRows, normaliseValue, unknownNames, type Dictionary } from "./pipeline";
+import { buildDraftRows, normaliseValue, resolveTestInput, unknownNames, type Dictionary } from "./pipeline";
 
 const pdf = (id: string) => new Uint8Array(readFileSync(`fixtures/synthetic/${id}.pdf`));
 const truth = (id: string) => JSON.parse(readFileSync(`fixtures/synthetic/${id}.truth.json`, "utf8")) as { results: { name: string; value: string }[] };
@@ -176,5 +176,19 @@ describe("offline reader (mock provider)", () => {
     expect(out.results.find((x) => x.name === "hs-CRP")).toMatchObject({ value: "<0.15", unit: "mg/L", reference_range: "< 1.0" });
     expect(out.results.find((x) => x.name === "Urine Protein")).toMatchObject({ value: "Trace", reference_range: "Negative" });
     expect(out.results.find((x) => x.name === "Serum Ferritin")).toMatchObject({ value: ">1000", flag: "H" });
+  });
+});
+
+describe("type-ahead test matching on Confirm", () => {
+  const defs = [{ id: "hb", canonical_name: "Haemoglobin" }, { id: "tsh", canonical_name: "TSH (Thyroid Stimulating Hormone)" }];
+  const aliases = new Map([["hb", "hb"], ["haemoglobin", "hb"]]);
+  it("accepts an id, a canonical name in any case, or a curated alias", () => {
+    expect(resolveTestInput("tsh", defs, aliases)).toBe("tsh");
+    expect(resolveTestInput("  haemoglobin ", defs, aliases)).toBe("hb");
+    expect(resolveTestInput("Hb", defs, aliases)).toBe("hb");
+  });
+  it("empty keeps the printed name; unknown text is not guessed", () => {
+    expect(resolveTestInput("", defs, aliases)).toBeNull();
+    expect(resolveTestInput("Serum Copper", defs, aliases)).toBeUndefined();
   });
 });

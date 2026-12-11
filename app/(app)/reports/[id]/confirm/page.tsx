@@ -36,7 +36,7 @@ function lastTime(row: Row, series: Series[], reportDate: string | null): Last |
   return { text: `${prev.rawValue}${prev.rawUnit ? ` ${prev.rawUnit}` : ""}`, date: prev.date, big };
 }
 
-function ResultCard({ row, defs, all, last }: { row: Row; defs: Map<string, TestDefinition>; all: TestDefinition[]; last: Last | null }) {
+function ResultCard({ row, defs, last }: { row: Row; defs: Map<string, TestDefinition>; last: Last | null }) {
   const needsLook = !row.edited_by_user && row.attention.length > 0;
   const reasons = needsLook ? (row.attention as (keyof typeof ATTENTION_REASONS)[]) : [];
   const name = displayName(row, defs);
@@ -77,10 +77,9 @@ function ResultCard({ row, defs, all, last }: { row: Row; defs: Map<string, Test
       {canRemap && (
         <div className="mt-3">
           <label htmlFor={`test:${row.id}`} className="mb-1 block text-sm font-semibold text-muted">Which test is this?</label>
-          <select id={`test:${row.id}`} name={`test:${row.id}`} defaultValue={row.test_id ?? ""} className={`${inputClass} text-base`}>
-            <option value="">Keep the name printed on the report</option>
-            {all.map((d) => <option key={d.id} value={d.id}>{d.canonical_name}</option>)}
-          </select>
+          <input id={`test:${row.id}`} name={`test:${row.id}`} list="test-names" defaultValue={row.test_id ? defs.get(row.test_id)?.canonical_name ?? "" : ""}
+            placeholder="Start typing, or leave empty to keep the printed name" autoComplete="off" aria-describedby={`test-hint:${row.id}`} className={`${inputClass} text-base`} />
+          <p id={`test-hint:${row.id}`} className="mt-1 text-sm text-muted">Type a few letters and pick from the list. Short names such as &ldquo;Hb&rdquo; work too.</p>
         </div>
       )}
       {needsLook && (
@@ -134,7 +133,8 @@ export default async function Confirm({ params }: { params: Promise<{ id: string
           <Field label="Date on the report" name="report_date" type="date" max={todayIST()} defaultValue={report.report_date ?? ""} required onDark />
           {signed.data && <ButtonLink href={signed.data.signedUrl} target="_blank" rel="noopener noreferrer" variant="onDark" icon="file" className="min-h-13">View original PDF</ButtonLink>}
         </div>
-      </>}>
+      </>} width="max-w-[1400px]">
+        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-8">
         <div className="space-y-9">
           {report.status === "unsupported" && <Notice tone="attention">{ERRORS.scanned}</Notice>}
           {report.status === "failed" && <Notice tone="attention"><strong>We couldn&rsquo;t read this report automatically.</strong> You can type the values in below. Open the PDF with the button above to copy from it.</Notice>}
@@ -143,15 +143,17 @@ export default async function Confirm({ params }: { params: Promise<{ id: string
           {attention.length > 0 && (
             <section aria-labelledby="attn">
               <H2 id="attn" count={attention.length}>Please check these first</H2>
-              <ul className="mt-4 grid gap-3 md:grid-cols-2">{attention.map((r) => <ResultCard key={r.id} row={r} defs={defs} all={dict.definitions} last={last(r)} />)}</ul>
+              <ul className="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">{attention.map((r) => <ResultCard key={r.id} row={r} defs={defs} last={last(r)} />)}</ul>
             </section>
           )}
           {sections.map((s) => (
             <section key={s} aria-labelledby={`sec-${s}`}>
               <H2 id={`sec-${s}`}>{s.length > 3 && s === s.toUpperCase() ? s.charAt(0) + s.slice(1).toLowerCase() : s}</H2>
-              <ul className="mt-4 grid gap-3 md:grid-cols-2">{rest.filter((r) => (r.section ?? "Results") === s).map((r) => <ResultCard key={r.id} row={r} defs={defs} all={dict.definitions} last={last(r)} />)}</ul>
+              <ul className="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">{rest.filter((r) => (r.section ?? "Results") === s).map((r) => <ResultCard key={r.id} row={r} defs={defs} last={last(r)} />)}</ul>
             </section>
           ))}
+
+          <datalist id="test-names">{dict.definitions.map((d) => <option key={d.id} value={d.canonical_name} />)}</datalist>
 
           <details className="rounded-block border-2 border-track p-5" open={empty} key={rows.length}>
             <summary className="flex min-h-12 cursor-pointer items-center gap-2 font-bold text-petrol"><Icon name="plus" />Add a test that is missing</summary>
@@ -169,6 +171,12 @@ export default async function Confirm({ params }: { params: Promise<{ id: string
           <div className="sticky bottom-0 -mx-4 border-t border-line bg-white px-4 py-3 md:-mx-8 md:px-8">
             <SubmitButton pendingText="Saving…" icon="check" className="w-full md:w-auto" name="intent" value="confirm">These values are correct — Save</SubmitButton>
           </div>
+        </div>
+        {signed.data && (
+          <aside aria-label="Original PDF" className="hidden lg:block">
+            <iframe title="Original PDF of this report" src={signed.data.signedUrl} className="sticky top-4 h-[calc(100dvh-2rem)] w-full rounded-block border-2 border-track bg-surface" />
+          </aside>
+        )}
         </div>
       </Page>
     </ActionForm>

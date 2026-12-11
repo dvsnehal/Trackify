@@ -10,6 +10,9 @@ export function contentSecurityPolicy(nonce: string, supabaseUrl: string, dev: b
     "img-src 'self' blob: data:",
     "font-src 'self'",
     `connect-src 'self' ${supabaseUrl} ${ws}`,
+    // The Confirm screen shows the original PDF beside the fields (panel review), from a signed
+    // storage URL that expires in 5 minutes. Only our own Supabase origin may be framed.
+    `frame-src ${supabaseUrl}`,
     "worker-src 'self'",
     "manifest-src 'self'",
     "object-src 'none'",

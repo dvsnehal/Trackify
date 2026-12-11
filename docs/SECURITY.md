@@ -43,6 +43,7 @@ Everything derived from a report (PDF, extracted text, results, summaries, timel
 ## Known exceptions and limits
 
 - **CSP allows inline styles** (`style-src 'unsafe-inline'`). The chart library and font loader set style attributes. Scripts remain nonce-only.
+- **CSP allows framing our own Supabase origin** (`frame-src <supabase url>`). The Confirm screen shows the original PDF beside the fields from a signed URL that expires in 5 minutes. No other origin can be framed, and our pages still cannot be framed by anyone (`frame-ancestors 'none'`).
 - **Redaction is best-effort.** It removes labelled header fields, emails, phone numbers and Aadhaar-shaped numbers, plus the profile's own name. An unlabelled name or address in free text will get through. Test names and values are always sent.
 - **Shared alias cache.** AI-suggested test-name mappings are stored in a table all tenants read. Only the server writes it, only with a dictionary test chosen by the model, and it is flagged for the user to check. Before opening sign-ups, review this (see `docs/PRODUCTION.md`).
 - **Per-IP rate limits** trust the `x-forwarded-for` header, which is reliable behind Vercel but not behind an arbitrary proxy.

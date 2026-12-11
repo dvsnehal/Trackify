@@ -117,3 +117,17 @@ export function previousResult<P extends { date: string }>(points: P[], onOrBefo
 export function bigChange(next: number, last: number): boolean {
   return last > 0 && next >= 0 && (next > last * 3 || next < last / 3);
 }
+
+// Panel ruling M3 (replaces the vetoed "why might this have changed?"): dated facts only, no causal
+// words. For the period from this test's previous result to its latest one: notes recorded in that
+// period, and other tests whose latest result is on the same date and differs from their previous.
+type Around = { key: string; name: string; unit: string | null; latest: { date: string; value: number | null }; previous: { date: string; value: number | null } | null };
+export function aroundThisTime<S extends Around>(target: S, all: S[], notes: { event_date: string; label: string }[]) {
+  if (!target.previous) return null;
+  const from = target.previous.date, to = target.latest.date;
+  return {
+    from, to,
+    notes: notes.filter((n) => n.event_date > from && n.event_date <= to),
+    others: all.filter((s) => s.key !== target.key && s.latest.date === to && s.previous && s.latest.value !== null && s.previous.value !== s.latest.value),
+  };
+}

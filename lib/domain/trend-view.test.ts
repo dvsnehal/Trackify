@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bigChange, parseThresholds, pctChange, previousResult, sortSeries, unitMismatches, yDomain } from "./trends";
+import { aroundThisTime, bigChange, parseThresholds, pctChange, previousResult, sortSeries, unitMismatches, yDomain } from "./trends";
 
 const s = (name: string, prev: number | null, latest: number, position: "within" | "above" | "below" | null = "within", category = "Other") =>
   ({ name, category, latest: { position, value: latest }, previous: prev === null ? null : { value: prev } });
@@ -79,5 +79,21 @@ describe("previous value on the confirm page", () => {
     expect(bigChange(8, 26.3)).toBe(true);
     expect(bigChange(30, 26.3)).toBe(false);
     expect(bigChange(5, 0)).toBe(false);
+  });
+});
+
+describe("what else changed around this time", () => {
+  const t = (key: string, prev: [string, number] | null, latest: [string, number]) =>
+    ({ key, name: key, unit: "u", latest: { date: latest[0], value: latest[1] }, previous: prev && { date: prev[0], value: prev[1] } });
+  const vitd = t("vitd", ["2026-03-12", 22.7], ["2026-09-14", 26.3]);
+  const all = [vitd, t("tsh", ["2026-03-12", 4.6], ["2026-09-14", 3.8]), t("b12", ["2026-03-12", 412], ["2026-09-14", 412]), t("hdl", null, ["2026-09-14", 52]), t("old", ["2025-01-01", 1], ["2026-03-12", 2])];
+  const notes = [{ event_date: "2026-03-12", label: "on the start day" }, { event_date: "2026-05-01", label: "Dose changed" }, { event_date: "2026-10-01", label: "after" }];
+  it("lists notes in the period and other tests that changed on the same report", () => {
+    const r = aroundThisTime(vitd, all, notes)!;
+    expect(r.notes.map((n) => n.label)).toEqual(["Dose changed"]);
+    expect(r.others.map((s) => s.key)).toEqual(["tsh"]);
+  });
+  it("needs a previous result", () => {
+    expect(aroundThisTime(all[3], all, notes)).toBeNull();
   });
 });

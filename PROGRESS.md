@@ -18,7 +18,7 @@ For a future Claude session: continue the Panel plan from the first unchecked it
 - [x] 0. P0: IDs / personal data in lab_name: cleanLabName at extraction + repair migration
 - [x] 1. Subtitle (M1): TAGLINE in lib/strings.ts, sign-in, metadata, manifest
 - [x] 2. Today / Results / Doctor sheet navigation, bottom bar on mobile, redirects (M8)
-- [ ] 3. "What else changed around this time" (M3)
+- [x] 3. "What else changed around this time" (M3): test detail page, aroundThisTime in lib/domain/trends.ts
 - [ ] 4. Panels by default, singles and qualitative collapsed
 - [ ] 5. Loading skeletons
 - [ ] 6. Recheck dates set by doctor/user (M4)

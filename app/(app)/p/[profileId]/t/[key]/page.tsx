@@ -8,7 +8,7 @@ import { formatDate, formatNumber } from "@/lib/format";
 import { getSeries } from "@/lib/supabase/confirmed";
 import { getContext } from "@/lib/supabase/context";
 import { EVENT_TYPES } from "@/lib/strings";
-import { parseThresholds, unitMismatches } from "@/lib/domain/trends";
+import { aroundThisTime, parseThresholds, unitMismatches } from "@/lib/domain/trends";
 
 const ts = (d: string) => Date.parse(`${d}T12:00:00+05:30`);
 
@@ -34,6 +34,7 @@ export default async function TestDetail({ params }: { params: Promise<{ profile
   // "Non-diabetic < 5.7 / Pre-diabetic 5.7 - 6.4 / ..." -> labelled lines, only when it parses cleanly.
   const thresholds = !band && p.comparable ? parseThresholds(p.refText) ?? [] : [];
   const rows = [...s.points].reverse();
+  const around = aroundThisTime(s, series, events ?? []);
   const change = changeText(s);
 
   return (
@@ -74,6 +75,21 @@ export default async function TestDetail({ params }: { params: Promise<{ profile
         )}
         {left > 0 && chartable.length > 0 && (
           <Notice tone="attention">{left} {left === 1 ? "result is" : "results are"} not on the chart because {left === 1 ? "it was" : "they were"} reported as a limit such as &ldquo;less than&rdquo;, or not as a number. {left === 1 ? "It is" : "They are"} in the table below as printed.</Notice>
+        )}
+
+        {around && (around.notes.length > 0 || around.others.length > 0) && (
+          <section aria-labelledby="around" className="rounded-block bg-surface p-5">
+            <H2 id="around">What else changed around this time</H2>
+            <p className="mt-1 text-sm text-muted">Between {formatDate(around.from)} and {formatDate(around.to)}. Listed by date only; this does not say one thing led to another.</p>
+            <ul className="mt-3 space-y-1.5">
+              {around.notes.map((n) => <li key={`${n.event_date}-${n.label}`} className="flex gap-2"><Icon name="flag" size={18} className="mt-0.5 shrink-0" /><span><span className="text-muted">{formatDate(n.event_date)}:</span> {n.label}</span></li>)}
+              {around.others.map((o) => (
+                <li key={o.key} className="flex gap-2"><Icon name={o.direction ?? "same"} size={18} className="mt-0.5 shrink-0" />
+                  <span><a href={`/p/${profile.id}/t/${o.key}`} className="font-semibold underline decoration-track decoration-2 underline-offset-4">{o.name}</a>: {pointText(o.previous!)} to {pointText(o.latest)}{o.unit ? ` ${o.unit}` : ""} <span className="text-muted">({formatDate(around.to)} report)</span></span>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
 
         <div className="grid gap-9 md:grid-cols-[1.5fr_1fr]">

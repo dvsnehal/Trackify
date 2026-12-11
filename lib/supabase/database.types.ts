@@ -375,14 +375,14 @@ isOneToOne: false
                   ]
                 },"treatment_events": {
                   Row: {
-                    "created_at": string,"event_date": string,"id": string,"label": string,"notes": string | null,"profile_id": string,"type": string,"updated_at": string
+                    "created_at": string,"dose": string | null,"event_date": string,"id": string,"label": string,"medicine": string | null,"notes": string | null,"profile_id": string,"type": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"event_date": string,"id"?: string,"label": string,"notes"?: string | null,"profile_id": string,"type": string,"updated_at"?: string
+                    "created_at"?: string,"dose"?: string | null,"event_date": string,"id"?: string,"label": string,"medicine"?: string | null,"notes"?: string | null,"profile_id": string,"type": string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"event_date"?: string,"id"?: string,"label"?: string,"notes"?: string | null,"profile_id"?: string,"type"?: string,"updated_at"?: string
+                    "created_at"?: string,"dose"?: string | null,"event_date"?: string,"id"?: string,"label"?: string,"medicine"?: string | null,"notes"?: string | null,"profile_id"?: string,"type"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {

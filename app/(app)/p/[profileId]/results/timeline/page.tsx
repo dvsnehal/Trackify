@@ -6,12 +6,13 @@ import { ActionForm, SubmitButton } from "@/components/forms";
 import { Icon } from "@/components/icon";
 import { Button, ButtonLink, EmptyState, Field, H1, H2, inputClass, Page, SelectField } from "@/components/ui";
 import { formatDate, todayIST } from "@/lib/format";
+import { medicineList } from "@/lib/domain/medicines";
 import { getContext } from "@/lib/supabase/context";
 import { EVENT_TYPES } from "@/lib/strings";
 
 export const metadata = { title: "Timeline" };
 
-type Ev = { id: string; event_date: string; type: string; label: string; notes: string | null };
+type Ev = { id: string; event_date: string; type: string; label: string; notes: string | null; medicine: string | null; dose: string | null };
 
 function EventFields({ profileId, e }: { profileId: string; e?: Ev }) {
   const k = e?.id ?? "new";
@@ -23,7 +24,9 @@ function EventFields({ profileId, e }: { profileId: string; e?: Ev }) {
       <SelectField label="What happened" name="type" id={`type-${k}`} defaultValue={e?.type ?? "dose_changed"}>
         {Object.entries(EVENT_TYPES).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </SelectField>
-      <Field label="Short note (shown on charts)" name="label" id={`label-${k}`} maxLength={80} defaultValue={e?.label} required hint="For example: Started thyroid tablet" className="md:col-span-2" />
+      <Field label="Medicine or supplement (if any)" name="medicine" id={`medicine-${k}`} maxLength={80} defaultValue={e?.medicine ?? ""} autoComplete="off" hint="As written on the prescription or pack" />
+      <Field label="Dose (optional)" name="dose" id={`dose-${k}`} maxLength={40} defaultValue={e?.dose ?? ""} autoComplete="off" hint="As the doctor wrote it, for example 50 mcg" />
+      <Field label="Short note (shown on charts)" name="label" id={`label-${k}`} maxLength={80} defaultValue={e?.label} hint="Optional for a medicine: its name and dose are used" className="md:col-span-2" />
       <div className="md:col-span-2">
         <label htmlFor={`notes-${k}`} className="mb-1 block text-sm font-semibold text-muted">More detail (optional)</label>
         <textarea id={`notes-${k}`} name="notes" rows={2} maxLength={500} defaultValue={e?.notes ?? ""} className={`${inputClass} py-3`} />
@@ -38,13 +41,14 @@ export default async function Timeline({ params }: { params: Promise<{ profileId
   const profile = ctx.profiles.find((p) => p.id === profileId);
   if (!profile) notFound();
   const [{ data: events }, { data: reports }] = await Promise.all([
-    ctx.supabase.from("treatment_events").select("id, event_date, type, label, notes").eq("profile_id", profile.id),
+    ctx.supabase.from("treatment_events").select("id, event_date, type, label, notes, medicine, dose").eq("profile_id", profile.id),
     ctx.supabase.from("reports").select("id, report_date, lab_name").eq("profile_id", profile.id).eq("status", "confirmed"),
   ]);
   const items = [
     ...(events ?? []).map((e) => ({ kind: "event" as const, date: e.event_date, e })),
     ...(reports ?? []).map((r) => ({ kind: "report" as const, date: r.report_date!, r })),
   ].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  const medicines = medicineList(events ?? []);
 
   return (
     <Page hero={<>
@@ -55,6 +59,20 @@ export default async function Timeline({ params }: { params: Promise<{ profileId
       <div className="space-y-9">
         <ProfileTabs profileId={profile.id} current="results" />
         <ResultsViews profileId={profile.id} current="timeline" />
+        {medicines.length > 0 && (
+          <section aria-labelledby="meds">
+            <H2 id="meds">Medicines and supplements</H2>
+            <p className="mt-1 text-muted">From the notes below, exactly as entered.</p>
+            <ul className="mt-3 divide-y divide-line border-y border-line">
+              {medicines.map((m) => (
+                <li key={m.name} className="flex min-h-14 flex-wrap items-center justify-between gap-x-3 py-2">
+                  <span><strong>{m.name}</strong>{m.dose && <span> · {m.dose}</span>}</span>
+                  <span className="text-sm text-muted">{m.stopped ? `Stopped ${formatDate(m.stopped)}` : m.since ? `Taking since ${formatDate(m.since)}` : "Taking"}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <section aria-labelledby="add">
           <H2 id="add">Add a note</H2>
           <ActionForm action={saveEvent} className="mt-4 rounded-block bg-surface p-5">

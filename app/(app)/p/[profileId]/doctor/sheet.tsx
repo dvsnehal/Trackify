@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { chartPoints, pointText, rangeText } from "@/components/results";
 import { MiniTrend } from "@/components/mini-trend";
 import { Disclaimer } from "@/components/ui";
+import { medicineList, type Medicine } from "@/lib/domain/medicines";
 import { selectQuestions } from "@/lib/domain/questions";
 import { ageInYears, formatDate, todayIST } from "@/lib/format";
 import { getSeries, type Point, type Series } from "@/lib/supabase/confirmed";
@@ -17,6 +18,7 @@ export type SheetData = {
   prepared: string;
   series: { key: string; name: string; unit: string | null; points: Point[]; line: Point[] }[];
   events: { id: string; event_date: string; type: string; label: string }[];
+  medicines?: Medicine[]; // optional: older snapshots don't have it
   questions: string[];
 };
 
@@ -30,9 +32,10 @@ export async function buildSheet(
 ) {
   const from = isDate(q.from) ?? oneYearAgo();
   const to = isDate(q.to) ?? todayIST();
-  const [all, { data: events }] = await Promise.all([
+  const [all, { data: events }, { data: medEvents }] = await Promise.all([
     getSeries(supabase, profile.id), // confirmed values only (§5.8)
     supabase.from("treatment_events").select("id, event_date, type, label").eq("profile_id", profile.id).gte("event_date", from).lte("event_date", to).order("event_date"),
+    supabase.from("treatment_events").select("event_date, type, medicine, dose").eq("profile_id", profile.id).not("medicine", "is", null).lte("event_date", to),
   ]);
   const inRange = (s: Series) => s.points.filter((p) => p.date >= from && p.date <= to);
   const available = all.filter((s) => inRange(s).length > 0);
@@ -51,6 +54,8 @@ export async function buildSheet(
     from, to, prepared: todayIST(),
     series: chosen.map((s) => ({ key: s.key, name: s.name, unit: s.unit, points: inRange(s).slice(-5), line: inRange(s).filter((p) => chartPoints(s).includes(p)) })),
     events: events ?? [],
+    // Taking on the sheet's end date, or stopped within its period.
+    medicines: medicineList(medEvents ?? []).filter((m) => !m.stopped || m.stopped >= from),
     questions,
   };
   const shareText = [`${profile.display_name} · lab results ${formatDate(from)} to ${formatDate(to)}`, ...chosen.map((s) => `${s.name}: ${inRange(s).slice(-5).map((p) => `${pointText(p)}${p.comparable && s.unit ? ` ${s.unit}` : ""} (${formatDate(p.date)})`).join(", ")}`)].join("\n");
@@ -95,6 +100,12 @@ export function SheetArticle({ data }: { data: SheetData }) {
       </ul>
 
       <div className="mt-4 grid gap-x-8 gap-y-4 md:grid-cols-2 print:grid-cols-2">
+        {!!data.medicines?.length && (
+          <section className="break-inside-avoid">
+            <h3 className="font-display font-bold print:text-[11pt]">Medicines and supplements (as entered)</h3>
+            <ul className="mt-1 text-sm print:text-[9pt]">{data.medicines.map((m) => <li key={m.name} className="py-0.5"><strong>{m.name}</strong>{m.dose ? ` · ${m.dose}` : ""} <span className="text-muted">({m.stopped ? `stopped ${formatDate(m.stopped)}` : m.since ? `since ${formatDate(m.since)}` : "taking"})</span></li>)}</ul>
+          </section>
+        )}
         <section className="break-inside-avoid">
           <h3 className="font-display font-bold print:text-[11pt]">My notes in this period</h3>
           {data.events.length ? (

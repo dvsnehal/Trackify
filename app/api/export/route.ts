@@ -29,7 +29,7 @@ export async function GET() {
   const ids = profiles.map((p) => p.id);
   const [{ data: reports }, { data: events }, { data: summaries }, { data: consents }] = await Promise.all([
     supabase.from("reports").select("id, profile_id, lab_name, report_date, collected_at, status, source, page_count, file_path, created_at, confirmed_at").eq("org_id", orgId).order("report_date"),
-    supabase.from("treatment_events").select("id, profile_id, event_date, type, label, notes").in("profile_id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]).order("event_date"),
+    supabase.from("treatment_events").select("id, profile_id, event_date, type, label, notes, medicine, dose").in("profile_id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]).order("event_date"),
     supabase.from("report_summaries").select("report_id, text, generator"),
     supabase.from("consents").select("consent_version, accepted_at, withdrawn_at").eq("user_id", ctx.user.id),
   ]);
@@ -55,7 +55,7 @@ export async function GET() {
       add("profiles.csv", csv(["id", "name", "relation", "date_of_birth", "sex"], profiles.map((p) => [p.id, p.display_name, p.relation_to_owner, p.date_of_birth, p.sex])));
       add("reports.csv", csv(["id", "person", "report_date", "collected_on", "lab", "status", "added_via", "pages", "added_at", "confirmed_at"], (reports ?? []).map((r) => [r.id, nameOf.get(r.profile_id), r.report_date, r.collected_at, r.lab_name, r.status, r.source, r.page_count, r.created_at, r.confirmed_at])));
       add("results.csv", csv(Object.keys(results[0] ?? { profile: "" }), results.map((r) => Object.values(r))));
-      add("events.csv", csv(["id", "person", "date", "type", "note", "detail"], (events ?? []).map((e) => [e.id, nameOf.get(e.profile_id), e.event_date, e.type, e.label, e.notes])));
+      add("events.csv", csv(["id", "person", "date", "type", "note", "detail", "medicine", "dose"], (events ?? []).map((e) => [e.id, nameOf.get(e.profile_id), e.event_date, e.type, e.label, e.notes, e.medicine, e.dose])));
       add("data.json", JSON.stringify({ exported_on: todayIST(), profiles, reports: (reports ?? []).map(({ file_path: _f, ...r }) => r), confirmed_results: results, events: events ?? [], summaries: (summaries ?? []).filter((s) => (reports ?? []).some((r) => r.id === s.report_id)), consents: consents ?? [] }, null, 2));
       for (const r of reports ?? []) {
         const file = await supabase.storage.from("reports").download(r.file_path);

@@ -84,9 +84,14 @@ test("full journey", async ({ page, browser }) => {
   // add a treatment note, then see its marker on the chart
   await page.getByRole("link", { name: "Add a note to the timeline" }).click();
   await page.getByLabel("Date").first().fill("2025-08-12");
+  await page.getByLabel("Medicine or supplement (if any)").first().fill("Thyroxine");
+  await page.getByLabel("Dose (optional)").first().fill("75 mcg");
   await page.getByLabel("Short note (shown on charts)").first().fill("Dose changed");
   await page.getByRole("button", { name: "Add to timeline" }).click();
   await expect(page.getByText("Added to the timeline.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Medicines and supplements" })).toBeVisible();
+  await expect(page.getByText("Thyroxine · 75 mcg")).toBeVisible();
   await expect(page.getByRole("link", { name: /Lab report/ })).toHaveCount(3);
   await expectAccessible(page);
   await page.getByRole("link", { name: "Trends", exact: true }).click();
@@ -103,6 +108,7 @@ test("full journey", async ({ page, browser }) => {
   await expect(page.getByText("When should I repeat these tests?")).toBeVisible();
   await expect(page.locator("#sheet").getByText("It is not medical advice")).toBeVisible();
   await expect(page.locator("#sheet").getByText("Dose changed")).toBeVisible();
+  await expect(page.locator("#sheet").getByText("Thyroxine")).toBeVisible();
   await expectAccessible(page);
   await page.emulateMedia({ media: "print" });
   const pdf = await page.pdf({ format: "A4" });

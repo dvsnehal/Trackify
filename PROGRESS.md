@@ -11,9 +11,9 @@ For the owner, in this order:
 
 Trend dashboard shipped 11 Dec 2026 (trend cards, sort chips, fitted axes, thresholds, time window, unit-mismatch note, doctor-sheet mini charts, "Last time" on Confirm). Not verified: a real phone, print on paper.
 
-Panel review (11 Dec 2026) is being worked through in order; see "Panel plan" below.
+Panel review (11 Dec 2026): everything buildable is done (see "Panel plan" below). Waiting on the owner / a clinician for: photo intake (item 11), the consent wording and sensitive-test list (M6), the critical-value list (M5). See NEEDS_FROM_OWNER.md section 6.
 
-For a future Claude session: continue the Panel plan from the first unchecked item. New work starts from a request. Use the project skills in `.claude/skills/` (add-lab-test, run-extraction-eval, release-checklist).
+For a future Claude session: the Panel plan's only open item is 11 (photo intake), blocked on an owner decision. New work starts from a request. Use the project skills in `.claude/skills/` (add-lab-test, run-extraction-eval, release-checklist).
 ## Panel plan (from the panel decisions, 11 Dec 2026)
 - [x] 0. P0: IDs / personal data in lab_name: cleanLabName at extraction + repair migration
 - [x] 1. Subtitle (M1): TAGLINE in lib/strings.ts, sign-in, metadata, manifest
@@ -27,10 +27,10 @@ For a future Claude session: continue the Panel plan from the first unchecked it
 - [x] 9. Patient consent (M6): one-time /allow link (no account), steward attestation, pause; other caregivers see nothing until then (RLS); sensitive-test flag hides whole reports from non-stewards. Consent copy is DRAFT and the sensitive list is EMPTY until a clinician supplies them
 - [x] 10. Example space "Meena (example)" (M7) — /example, read-only, from synthetic fixtures; link only on an empty Today
 - [ ] 11. Photo intake
-- [ ] 12. Structured medicines, pending nudges, expiring doctor-sheet link / QR
+- [x] 12. Structured medicines, pending nudges, expiring doctor-sheet link / QR
   - [x] Pending nudges: count beside each person in the switcher, "waiting N days" on Today, app-icon badge (PWA)
   - [x] Expiring doctor link: 24 h read-only snapshot at /d/<token>, stoppable, audited. No QR (would need a new dependency)
-  - [ ] Structured medicines
+  - [x] Structured medicines: name + dose (as typed) on timeline notes; current list on the timeline and the doctor sheet; in the export
 ## In progress (partial work)
 None.
 ## Milestones
@@ -52,9 +52,9 @@ All run on this machine on 14 Nov 2026, after the review fixes:
 |---|---|
 | `npm run typecheck` | clean |
 | `npm run lint` | clean |
-| `npm test` | 153 / 153 (11 Dec 2026, after panel M6) |
+| `npm test` | 155 / 155 (12 Dec 2026, after panel item 12) |
 | `npm run test:rls` | 123 / 123 (11 Dec 2026: + recheck plans, patient consent, doctor links) |
-| `npm run test:e2e` | 6 / 6 (11 Dec 2026, after panel M6; adds patient consent) at a 360 px mobile viewport (onboarding; upload → confirm with edit, delete, duplicate, scanned, manual entry; share target; full journey with chart marker, one-page A4 doctor sheet, caregiver invite, export ZIP contents, profile and account deletion with storage emptied) |
+| `npm run test:e2e` | 6 / 6 (12 Dec 2026, after panel item 12; adds patient consent, doctor link, medicines) at a 360 px mobile viewport (onboarding; upload → confirm with edit, delete, duplicate, scanned, manual entry; share target; full journey with chart marker, one-page A4 doctor sheet, caregiver invite, export ZIP contents, profile and account deletion with storage emptied) |
 | axe (WCAG 2.1 A/AA) | 0 violations on every screen the e2e visits |
 | `npm run build` + bundle check | builds; no AI or service-role strings in the client bundle |
 | Production headers | CSP with nonce, X-Frame-Options, HSTS, no-store present; `/dev/*` returns 404 |

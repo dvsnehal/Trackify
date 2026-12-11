@@ -9,18 +9,26 @@ import type { FormState } from "@/components/forms";
 
 // Treatment timeline (§8.8): the app only records what the person enters. It never suggests
 // events, doses or medicines.
+const MEDICINE_TYPES = ["medication_started", "dose_changed", "medication_stopped", "supplement_started", "supplement_stopped"];
 const schema = z.object({
   profile_id: z.uuid(),
   event_date: z.iso.date().refine((d) => d <= todayIST(), "The date is in the future. Please check it."),
   type: z.enum(Object.keys(EVENT_TYPES) as [keyof typeof EVENT_TYPES, ...(keyof typeof EVENT_TYPES)[]]),
-  label: z.string().trim().min(1, "Please write a short note, such as \"Dose changed\".").max(80),
+  medicine: z.string().trim().max(80),
+  dose: z.string().trim().max(40),
+  label: z.string().trim().max(80),
   notes: z.string().trim().max(500),
-});
+}).transform((v) => {
+  const medicine = MEDICINE_TYPES.includes(v.type) ? v.medicine || null : null;
+  // A medicine note needs no separate text: "Thyroxine 50 mcg" is shown on the charts.
+  const label = v.label || (medicine ? `${medicine}${v.dose ? ` ${v.dose}` : ""}`.slice(0, 80) : "");
+  return { ...v, medicine, dose: medicine ? v.dose || null : null, label };
+}).refine((v) => v.label, "Please write a short note, such as \"Dose changed\", or the medicine's name.");
 
 export async function saveEvent(_prev: FormState, data: FormData): Promise<FormState> {
   const parsed = schema.safeParse({
     profile_id: data.get("profile_id"), event_date: data.get("event_date") ?? "", type: data.get("type"),
-    label: data.get("label") ?? "", notes: data.get("notes") ?? "",
+    medicine: data.get("medicine") ?? "", dose: data.get("dose") ?? "", label: data.get("label") ?? "", notes: data.get("notes") ?? "",
   });
   if (!parsed.success) return { error: parsed.error.issues[0].message.startsWith("Invalid") ? "Please choose a date and write a short note." : parsed.error.issues[0].message };
   const ctx = await getContext();

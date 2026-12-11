@@ -49,3 +49,4 @@ next-env.d.ts
 !.env.example
 supabase/.temp/
 .claude/settings.local.json
+.next-e2e/

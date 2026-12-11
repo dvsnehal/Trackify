@@ -9,7 +9,12 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   reporter: [["line"]],
-  use: { baseURL: "http://127.0.0.1:3000", trace: "retain-on-failure" },
+  use: { baseURL: "http://127.0.0.1:3100", trace: "retain-on-failure" },
   projects: [{ name: "mobile", use: { ...devices["Pixel 7"], viewport: { width: 360, height: 780 } } }],
-  webServer: { command: "npm run dev", url: "http://127.0.0.1:3000/sign-in", reuseExistingServer: true, timeout: 120_000 },
+  // Its own server with the AI key blanked: e2e always uses the offline mock reader, so it is
+  // deterministic and never spends the free Gemini quota (CLAUDE.md: real calls only for the eval).
+  webServer: {
+    command: "npx next dev --hostname 127.0.0.1 --port 3100", url: "http://127.0.0.1:3100/sign-in",
+    reuseExistingServer: false, timeout: 180_000, env: { AI_API_KEY: "", NEXT_DIST_DIR: ".next-e2e" },
+  },
 });

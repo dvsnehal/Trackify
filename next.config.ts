@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 // cacheComponents is off on purpose: every page is per-user health data (docs/DECISIONS.md).
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  distDir: process.env.NEXT_DIST_DIR || ".next", // e2e runs its own server (playwright.config.ts)
   devIndicators: false,
   // The proxy sets these (plus the per-request CSP) on every page. This covers the few paths that
   // skip the proxy: static files and icons.

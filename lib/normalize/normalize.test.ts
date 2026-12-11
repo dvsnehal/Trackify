@@ -48,7 +48,7 @@ describe("parseRange", () => {
 describe("normalizeUnit", () => {
   it.each([
     ["mg/dL", "mg/dl"], ["µg/dL", "ug/dl"], ["mcg/dL", "ug/dl"], ["gm/dL", "g/dl"], ["g%", "g/dl"], ["mg%", "mg/dl"],
-    ["/cumm", "/ul"], ["cells/cu.mm", "/ul"], ["10^3/µL", "10^3/ul"], ["x10³/µL", "10^3/ul"], ["thou/cumm", "10^3/ul"],
+    ["/cumm", "/ul"], ["cells/cu.mm", "/ul"], ["10^3/µL", "10^3/ul"], ["x10³/µL", "10^3/ul"], ["thou/cumm", "10^3/ul"], ["K/uL", "10^3/ul"], ["k/cumm", "10^3/ul"], ["kg", "kg"],
     ["million/cumm", "10^6/ul"], ["mill/cumm", "10^6/ul"], ["lakhs/cumm", "10^5/ul"], ["IU/L", "u/l"], ["µIU/mL", "uiu/ml"],
     ["mm/1st hr", "mm/hr"], ["mL/min/1.73m²", "ml/min/1.73m2"], ["", ""],
   ])("%s -> %s", (a, b) => expect(normalizeUnit(a)).toBe(b));

@@ -14,7 +14,7 @@ export function normalizeUnit(raw: string | null | undefined): string {
     .replace(/cu\.?mm|cmm|mm\^?3/g, "ul")
     .replace(/^gm(?=[/%])/, "g")
     .replace(/^(m?g)%$/, "$1/dl")
-    .replace(/^(x|\*)?10[\^*]?3|^thou(sand)?s?/, "10^3")
+    .replace(/^(x|\*)?10[\^*]?3|^thou(sand)?s?|^k(?=\/)/, "10^3") // "K/uL": K = thousand
     .replace(/^(x|\*)?10[\^*]?6|^mill?(ion)?s?(?=\/)/, "10^6")
     .replace(/^(x|\*)?10[\^*]?9/, "10^9")
     .replace(/^(x|\*)?10[\^*]?12/, "10^12")

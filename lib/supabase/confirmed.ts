@@ -72,6 +72,8 @@ export function buildSeries(rows: ResultRow[], defs: Def[]): Series[] {
     };
     point.position = rangePosition(point.value, comparator, point.refLow, point.refHigh);
     const s = groups.get(key);
+    // The same test printed in two panels of one report (e.g. Total Protein in KFT and LFT) is one measurement.
+    if (s?.points.some((p) => p.reportId === point.reportId && p.rawValue === point.rawValue && p.rawUnit === point.rawUnit)) continue;
     if (s) s.points.push(point);
     else groups.set(key, { key, testId: r.test_id, name: def?.canonical_name ?? r.original_name!, category: def?.category ?? "Other", description: def?.plain_description ?? null, unit: null, points: [point], latest: point, previous: null, direction: null });
   }

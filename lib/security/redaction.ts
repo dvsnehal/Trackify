@@ -63,11 +63,14 @@ export function parsePatientHeader(text: string): PatientHeader {
 }
 
 // True only when the report clearly names someone else: no word of the printed name matches the profile.
+// Names people give family members instead of their real name: nothing to compare against.
+const RELATION_WORDS = new Set(["mom", "mum", "mummy", "mommy", "mother", "amma", "ammi", "maa", "aai", "dad", "daddy", "father", "papa", "appa", "abba", "baba", "nana", "nani", "dada", "dadi", "ajji", "ajja", "thatha", "paati", "grandma", "grandmother", "grandpa", "grandfather", "granny", "wife", "husband", "son", "daughter", "brother", "sister", "bhai", "didi", "akka", "anna", "uncle", "aunty", "auntie", "self", "myself"]);
+
 export function looksLikeSomeoneElse(header: PatientHeader, profileName: string): boolean {
   if (!header.name) return false;
   const words = (s: string) => new Set(s.toLowerCase().split(/[^a-z]+/).filter((w) => w.length >= 3));
   const printed = words(header.name);
-  const profile = words(profileName);
+  const profile = new Set([...words(profileName)].filter((w) => !RELATION_WORDS.has(w)));
   if (!printed.size || !profile.size) return false;
   return ![...printed].some((w) => profile.has(w));
 }

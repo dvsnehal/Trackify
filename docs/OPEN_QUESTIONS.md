@@ -18,3 +18,7 @@ Things left out because they could not be verified. Nothing here is guessed in t
 ## Legal
 
 See the **NEEDS LEGAL REVIEW** items in `docs/PRIVACY.md`.
+
+## Dictionary additions, 12 Dec 2026
+- Added Absolute Monocyte Count and Absolute Basophil Count (CBC, 10^3/µL), with [ARITH] conversions only (/µL ÷ 1000, 10^9/L = 10^3/µL). Descriptions are drafts for clinician review, like the rest. No LOINC codes.
+- "K/uL" is now read as 10^3/µL (K = thousand, how the unit is written, not an analyte factor).

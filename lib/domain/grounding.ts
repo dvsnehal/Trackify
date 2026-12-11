@@ -26,6 +26,10 @@ function valuePattern(valueRaw: string): RegExp | null {
 
 const nameTokens = (name: string) => name.toLowerCase().split(/[^a-z0-9]+/).filter((t) => t.length >= 2 && !/^\d+$/.test(t));
 
+function isRangeEndpoint(line: string, at: number, len: number): boolean {
+  return /^\s*(?:-|–|to)\s*\d/.test(line.slice(at + len)) || /\d\s*(?:-|–|to)\s*$/.test(line.slice(0, at));
+}
+
 export type Grounding = { ok: boolean; reason?: "not_found" | "not_near_name" | "only_in_range" };
 
 // `page` is 1-based. When the model names a page, only that page counts; a page that does not
@@ -37,20 +41,27 @@ export function groundValue(valueRaw: string, pages: string[], opts: { page?: nu
   if (opts.page && pages[opts.page - 1] === undefined) return { ok: false, reason: "not_found" };
   const scope = opts.page ? [pages[opts.page - 1]] : pages;
   const tokens = opts.name ? nameTokens(opts.name) : [];
-  const inRange = opts.rangeText ? (normalise(opts.rangeText).match(pattern)?.length ?? 0) : 0;
-  let found = false, nearName = false;
+  const range = opts.rangeText ? normalise(opts.rangeText) : "";
+  const inRangeText = range ? (range.match(pattern)?.length ?? 0) : 0;
+  let found = false, nearName = false, inRange = false;
   for (const page of scope) {
     const lines = page.split("\n").map(normalise);
     lines.forEach((line) => {
-      const hits = line.match(pattern)?.length ?? 0;
-      if (!hits) return;
+      const hits = [...line.matchAll(pattern)];
+      if (!hits.length) return;
       found = true;
       if (!tokens.length) { nearName = true; return; }
       // The value must share a line with part of its test's name. (A name that wraps keeps its
       // first part on the value's line, so this still holds.)
       if (!tokens.some((t) => new RegExp(`(?<![a-z0-9])${escapeRegExp(t)}(?![a-z0-9])`).test(line))) return;
-      // if the same text is also in the range column, it must appear once more as the value itself
-      if (hits > inRange) nearName = true;
+      // Copies of the value inside the range column don't count. When the whole range is on this
+      // line, take its copies off; when it wraps over several lines, only this line's part is
+      // here, so drop the hits that are range endpoints ("6.7" in "6.7-8.7" or "4.8-6.7").
+      const own = !inRangeText ? hits.length
+        : line.includes(range) ? hits.length - inRangeText
+        : hits.filter((m) => !isRangeEndpoint(line, m.index!, m[0].length)).length;
+      if (own > 0) nearName = true;
+      else inRange = true;
     });
   }
   if (!found) return { ok: false, reason: "not_found" };

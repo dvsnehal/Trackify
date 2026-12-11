@@ -150,6 +150,7 @@ export default async function Confirm({ params }: { params: Promise<{ id: string
             </section>
           )}
           {report.status === "unsupported" && <Notice tone="attention">{ERRORS.scanned}</Notice>}
+          {report.status === "needs_review" && empty && <Notice tone="attention"><strong>We didn&rsquo;t find any test results in this PDF.</strong> It may be a bill, receipt or letter rather than a lab report. If so, delete it below. If it is a report, you can type the values in.</Notice>}
           {report.status === "failed" && <Notice tone="attention"><strong>We couldn&rsquo;t read this report automatically.</strong> You can type the values in below. Open the PDF with the button above to copy from it.</Notice>}
           {otherPerson && <Notice tone="attention"><strong>This report may be for someone else.</strong> The name printed on it doesn&rsquo;t look like {profile.display_name}. If it belongs to another person, delete it here and add it under their name.</Notice>}
 

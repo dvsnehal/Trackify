@@ -71,6 +71,11 @@ describe("redaction (best-effort)", () => {
     expect(looksLikeSomeoneElse(h, "Kamala")).toBe(false);
     expect(looksLikeSomeoneElse(h, "Arjun Mehta")).toBe(true);
     expect(looksLikeSomeoneElse({ name: null, age: null, sex: null }, "Arjun")).toBe(false);
+    // "Mom" is what the family calls her, not a name: no warning, there's nothing to compare
+    expect(looksLikeSomeoneElse(h, "Mom")).toBe(false);
+    expect(looksLikeSomeoneElse(h, "Amma ji")).toBe(false);
+    expect(looksLikeSomeoneElse(h, "Mom Lakshmi")).toBe(true); // a real name is still compared
+
   });
 });
 
@@ -102,6 +107,13 @@ describe("grounding", () => {
   it("a number that only appears in the range column is not the value", () => {
     expect(isGrounded("12.0", page, 1, "Haemoglobin", "12.0 - 15.0")).toBe(false);
     expect(isGrounded("15.0", page, 1, "Haemoglobin", "12.0 - 15.0")).toBe(false);
+  });
+  it("a range that wraps over several lines does not hide the value (Total Protein 6.7, 'Adults : 6.7-8.7' further down)", () => {
+    const wrapped = ["TOTAL PROTEIN   6.7   g/dL   Umbilical cord : 4.8-8.8   Serum\nPremature : 3.6-6.0\nAdults : 6.7-8.7\nA/G RATIO   2.09   -   1.1-2.2   -   Serum"];
+    const range = "Umbilical cord : 4.8-8.8Premature : 3.6-6.0Adults : 6.7-8.7";
+    expect(isGrounded("6.7", wrapped, 1, "Total Protein", range)).toBe(true);
+    expect(isGrounded("4.8", wrapped, 1, "Total Protein", range)).toBe(false); // only a range endpoint
+    expect(isGrounded("2.09", wrapped, 1, "A/G Ratio", null)).toBe(true); // the "-" unit is not a range
   });
   it("does not flip a qualitative result", () => {
     expect(isGrounded("Reactive", page, 1, "HBsAg", "Non Reactive")).toBe(false);
@@ -140,6 +152,10 @@ describe("pipeline", () => {
     expect(rows[1]).toMatchObject({ test_id: null, attention: ["unmapped"], value_canonical: 104 });
     expect(rows[2]).toMatchObject({ value_canonical: null, value_numeric: 12.4 });
     expect(rows[2].attention).toContain("unit_unknown");
+  });
+  it("a test printed twice in one report with the same value is kept once; a different value is kept", () => {
+    const rows = buildDraftRows([row({}), row({ section: "LIVER FUNCTION TEST" }), row({ value: "13.9" })], pages, dict);
+    expect(rows.map((r) => r.value_raw)).toEqual([rows[0].value_raw, "13.9"]);
   });
   it("a fuzzy or AI match is applied but flagged for the user", () => {
     expect(buildDraftRows([row({ name: "Haemoglobim" })], pages, dict)[0]).toMatchObject({ test_id: "h", attention: ["low_confidence"] });

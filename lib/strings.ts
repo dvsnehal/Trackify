@@ -25,6 +25,8 @@ export const EVENT_TYPES = {
 
 export const ATTENTION_REASONS = {
   ungrounded: "We couldn't find this number in the PDF. Please check it.",
+  in_range: "This number is also part of the range printed on the report. Please check it is the result itself.",
+  elsewhere: "This number is in the PDF, but not on this test's line. Please check it.",
   unmapped: "We don't recognise this test name yet. It will be saved under the name printed on the report.",
   unit_unknown: "We don't recognise this unit for this test. Please check it. It won't be drawn on the chart until the unit matches.",
   low_confidence: "We're not sure we read this correctly. Please check it.",

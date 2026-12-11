@@ -1,7 +1,7 @@
 import type { ExtractedResult } from "@/lib/ai/schemas";
 import { groundValue, textIsPrinted } from "@/lib/domain/grounding";
 import { lookupAlias, normalizeAlias, type AliasMap } from "@/lib/normalize/alias";
-import { toCanonical, type Conversion } from "@/lib/normalize/units";
+import { normalizeUnit, toCanonical, type Conversion } from "@/lib/normalize/units";
 import { parseRange, parseValue } from "@/lib/normalize/values";
 
 // Deterministic post-processing of what the AI returned (§4.3 step 5). Pure: no I/O, so the eval
@@ -14,7 +14,7 @@ export type Dictionary = {
   conversions: Map<string, Conversion[]>; // by test id
 };
 
-export type Attention = "ungrounded" | "unmapped" | "unit_unknown" | "low_confidence";
+export type Attention = "ungrounded" | "in_range" | "elsewhere" | "unmapped" | "unit_unknown" | "low_confidence";
 
 export type DraftRow = {
   test_id: string | null;
@@ -65,7 +65,13 @@ export function buildDraftRows(
   extracted: ExtractedResult[], pages: string[], dict: Dictionary,
   aiMapped: Map<string, string | null> = new Map(), // normalised name -> test id chosen by the AI (unverified)
 ): DraftRow[] {
-  return extracted.map((r, i) => {
+  const seen = new Set<string>();
+  return extracted.flatMap((r, i) => {
+    // One test printed twice in the same report (e.g. Total Protein in both the kidney and liver
+    // panels) with the same value and unit is one measurement: show it once.
+    const same = `${normalizeAlias(r.name)}|${r.value.trim()}|${normalizeUnit(r.unit)}`;
+    if (seen.has(same)) return [];
+    seen.add(same);
     const attention: Attention[] = [];
     const look = lookupAlias(r.name, dict.aliases);
     let testId: string | null = null;
@@ -83,18 +89,20 @@ export function buildDraftRows(
     }
     const n = normaliseValue({ value: r.value, unit: r.unit, range: r.reference_range }, test, test ? dict.conversions.get(test.id) ?? [] : []);
     if (!n.unitKnown) attention.push("unit_unknown");
-    const grounded = groundValue(r.value, pages, { page: r.page, name: r.name, rangeText: r.reference_range }).ok;
-    if (!grounded) attention.unshift("ungrounded");
+    const ground = groundValue(r.value, pages, { page: r.page, name: r.name, rangeText: r.reference_range });
+    const grounded = ground.ok;
+    // say which check failed: "not in the PDF" is wrong when the number is there but in the range or on another line
+    if (!grounded) attention.unshift(ground.reason === "only_in_range" ? "in_range" : ground.reason === "not_near_name" ? "elsewhere" : "ungrounded");
     // a numeric test with a value we could not read as a number, or a unit/range that is not
     // printed on the page (possibly supplied by the model): ask the person to look
     const unreadable = test?.value_type === "numeric" && n.value_numeric === null;
     const notPrinted = !textIsPrinted(r.reference_range, pages, r.page) || (r.unit !== null && !textIsPrinted(r.unit, pages, r.page));
     if ((unreadable || notPrinted) && !attention.includes("low_confidence")) attention.push("low_confidence");
     const { unitKnown: _u, ...values } = n;
-    return {
+    return [{
       test_id: test?.id ?? null, original_name: r.name, section: r.section, sort_order: i, value_raw: r.value, unit_raw: r.unit,
       ref_text: r.reference_range, lab_flag: r.flag, page_number: r.page, grounding_ok: grounded, attention, ...values,
-    };
+    }];
   });
 }
 

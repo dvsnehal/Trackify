@@ -36,3 +36,14 @@ export function ageInYears(dateOfBirth: string, on: string = todayIST()): number
   const [y, m, d] = on.split("-").map(Number);
   return y - by - (m < bm || (m === bm && d < bd) ? 1 : 0);
 }
+
+// Elapsed-time fact (panel M4 allows these; it never says what is "due"). "3 months ago".
+export function timeSince(date: string, today: string = todayIST()): string {
+  const [y1, m1, d1] = date.split("-").map(Number);
+  const [y2, m2, d2] = today.split("-").map(Number);
+  const months = (y2 - y1) * 12 + (m2 - m1) - (d2 < d1 ? 1 : 0);
+  if (date >= today) return "today";
+  if (months < 1) return "less than a month ago";
+  if (months < 24) return `${months} ${months === 1 ? "month" : "months"} ago`;
+  return `${Math.floor(months / 12)} years ago`;
+}

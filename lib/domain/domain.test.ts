@@ -4,7 +4,7 @@ import { computeFacts, type ConfirmedResult } from "./facts";
 import { postCheckSummary, summaryBullets, templateSummary } from "./summary";
 import { selectQuestions, DOCTOR_QUESTIONS } from "./questions";
 import { canAddProfile, canUpload } from "@/lib/entitlements";
-import { ageInYears, formatDate } from "@/lib/format";
+import { ageInYears, formatDate, timeSince } from "@/lib/format";
 
 const r = (o: Partial<ConfirmedResult>): ConfirmedResult => ({
   report_id: "r2", test_id: "vitd", name: "Vitamin D", value: 26, comparator: null, unit: "ng/mL",
@@ -138,5 +138,16 @@ describe("summary bullets", () => {
     expect(summaryBullets("Vitamin D went up from 22.7 to 26.3 ng/mL since 12 Mar 2026. It is below the range printed on your report (30–100). TSH went down. HbA1c went down. B12 stayed.")).toEqual([
       "Vitamin D went up from 22.7 to 26.3 ng/mL since 12 Mar 2026. It is below the range printed on your report (30–100).", "TSH went down.", "HbA1c went down.",
     ]);
+  });
+});
+
+describe("time since", () => {
+  it("states elapsed time in whole months", () => {
+    expect(timeSince("2026-09-14", "2026-12-11")).toBe("2 months ago");
+    expect(timeSince("2026-09-11", "2026-12-11")).toBe("3 months ago");
+    expect(timeSince("2026-12-01", "2026-12-11")).toBe("less than a month ago");
+    expect(timeSince("2026-12-11", "2026-12-11")).toBe("today");
+    expect(timeSince("2025-12-11", "2026-12-11")).toBe("12 months ago");
+    expect(timeSince("2023-01-01", "2026-12-11")).toBe("3 years ago");
   });
 });

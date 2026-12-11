@@ -40,6 +40,16 @@ test("full journey", async ({ page, browser }) => {
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);
 
+  // M4: after a save, "Did the doctor say when to recheck?" -- a date someone set, never one we suggest
+  await expect(page.getByRole("heading", { name: "Did the doctor say when to recheck?" })).toBeVisible();
+  const inAWeek = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
+  await page.getByLabel("Recheck date").fill(inAWeek);
+  await page.getByLabel("Which tests, if they said (optional)").fill("Thyroid");
+  await page.getByRole("button", { name: "Save recheck date" }).click();
+  await expect(page.getByText(/Saved\. It will show on Today/)).toBeVisible();
+  await expect(page.getByText(/Recheck planned for/)).toBeVisible();
+  await expect(page.getByText("set by the doctor · Thyroid").first()).toBeVisible();
+
   // Results: a trend card per test, sorted by change, with the report's own range in words not just colour
   await page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "Results" }).click();
   await expect(page.getByRole("link", { name: "By panel" })).toHaveAttribute("aria-current", "true");

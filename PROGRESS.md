@@ -21,7 +21,7 @@ For a future Claude session: continue the Panel plan from the first unchecked it
 - [x] 3. "What else changed around this time" (M3): test detail page, aroundThisTime in lib/domain/trends.ts
 - [x] 4. Panels by default ("By panel" = test category), singles and qualitative collapsed
 - [x] 5. Loading skeletons (profile-level loading.tsx)
-- [ ] 6. Recheck dates set by doctor/user (M4)
+- [x] 6. Recheck dates set by doctor/user (M4): recheck_plans table + RLS tests, prompt after save, Needs you within 14 days, "N months ago"
 - [ ] 7. Confirm: PDF side by side, confidence highlighting, type-ahead matching
 - [ ] 8. Critical values mechanism, empty list until a clinician reviews (M5)
 - [ ] 9. Patient consent + attestation, sensitive tests hidden (M6)

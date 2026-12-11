@@ -199,6 +199,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"recheck_plans": {
+                  Row: {
+                    "created_at": string,"due_date": string,"id": string,"note": string | null,"profile_id": string,"set_by": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"due_date": string,"id"?: string,"note"?: string | null,"profile_id": string,"set_by": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"due_date"?: string,"id"?: string,"note"?: string | null,"profile_id"?: string,"set_by"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "recheck_plans_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"report_summaries": {
                   Row: {
                     "created_at": string,"facts": NonNullable<Json>,"generator": string,"model": string | null,"prompt_version": string | null,"report_id": string,"text": string,"updated_at": string

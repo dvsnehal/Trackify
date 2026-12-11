@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { direction, rangePosition } from "./trends";
 import { computeFacts, type ConfirmedResult } from "./facts";
-import { postCheckSummary, templateSummary } from "./summary";
+import { postCheckSummary, summaryBullets, templateSummary } from "./summary";
 import { selectQuestions, DOCTOR_QUESTIONS } from "./questions";
 import { canAddProfile, canUpload } from "@/lib/entitlements";
 import { ageInYears, formatDate } from "@/lib/format";
@@ -130,5 +130,13 @@ describe("entitlements and format", () => {
   it("age", () => {
     expect(ageInYears("2010-11-15", "2026-11-14")).toBe(15);
     expect(ageInYears("2008-11-14", "2026-11-14")).toBe(18);
+  });
+});
+
+describe("summary bullets", () => {
+  it("keeps decimals whole, joins the range sentence to its change, caps at 3", () => {
+    expect(summaryBullets("Vitamin D went up from 22.7 to 26.3 ng/mL since 12 Mar 2026. It is below the range printed on your report (30–100). TSH went down. HbA1c went down. B12 stayed.")).toEqual([
+      "Vitamin D went up from 22.7 to 26.3 ng/mL since 12 Mar 2026. It is below the range printed on your report (30–100).", "TSH went down.", "HbA1c went down.",
+    ]);
   });
 });

@@ -32,17 +32,21 @@ test("full journey", async ({ page, browser }) => {
 
   for (const f of ["S01", "S03", "S05"]) await addReport(page, f);
 
-  // home: a trend card per test, sorted by change, with the report's own range in words not just colour
+  // Today: what needs you, the latest report in words, the biggest changes
+  await expect(page.getByRole("heading", { name: /Needs you/ })).toBeVisible();
+  await expect(page.getByText("Your latest report, in words")).toBeVisible();
+  await expect(page.getByText("Generated from your confirmed values")).toBeVisible();
+  await expect(page.getByText(/Vitamin D \(25-Hydroxy\) went up from 18.4 to 26.3 ng\/mL since 18 Nov 2025/)).toBeVisible(); // template summary from deterministic facts
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+
+  // Results: a trend card per test, sorted by change, with the report's own range in words not just colour
+  await page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "Results" }).click();
   await expect(page.getByRole("link", { name: "Changed most" })).toHaveAttribute("aria-current", "true");
   await expect(page.getByText(/(Above|Below) the report’s range/).first()).toBeVisible();
   await expect(page.getByText(/since first result/).first()).toBeVisible();
   await page.getByRole("link", { name: "A–Z" }).click();
   await expect(page.getByRole("link", { name: "A–Z" })).toHaveAttribute("aria-current", "true");
-  await expect(page.getByText("Your latest report, in words")).toBeVisible();
-  const more = page.getByText("Show more");
-  if (await more.isVisible()) await more.click(); // phones show the first bullet only
-  await expect(page.getByText("Generated from your confirmed values")).toBeVisible();
-  await expect(page.getByText(/Vitamin D \(25-Hydroxy\) went up from 18.4 to 26.3 ng\/mL since 18 Nov 2025/).filter({ visible: true })).toBeVisible(); // template summary from deterministic facts
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);
 
@@ -63,7 +67,7 @@ test("full journey", async ({ page, browser }) => {
   await expect(page.getByText("Added to the timeline.")).toBeVisible();
   await expect(page.getByRole("link", { name: /Lab report/ })).toHaveCount(3);
   await expectAccessible(page);
-  await page.getByRole("link", { name: /results$/ }).click();
+  await page.getByRole("link", { name: "Trends", exact: true }).click();
   await page.getByRole("link", { name: /TSH \(Thyroid Stimulating Hormone\)/ }).first().click();
   await expect(page.locator("svg.recharts-surface").getByText("Dose changed")).toBeVisible();
   await expect(page.getByText("Dose changed").first()).toBeVisible();

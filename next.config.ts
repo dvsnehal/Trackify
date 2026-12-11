@@ -17,6 +17,10 @@ const nextConfig: NextConfig = {
       ],
     }];
   },
+  // Panel ruling M8: Timeline moved inside Results.
+  async redirects() {
+    return [{ source: "/p/:id/timeline", destination: "/p/:id/results/timeline", permanent: false }];
+  },
   turbopack: {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },

@@ -22,6 +22,8 @@ const paths = {
   print: "M7 9V4h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v6H7v-6Z",
   edit: "m4 20 4-1L19 8l-3-3L5 16l-1 4Zm10-13 3 3",
   x: "M6 6l12 12M18 6 6 18",
+  home: "M4 11 12 4l8 7M6 9.5V20h4v-5h4v5h4V9.5",
+  chart: "M4 4v16h16M8 15l3-4 3 2 5-6",
   calendar: "M7 3v3m10-3v3M4 9h16M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z",
 } as const;
 

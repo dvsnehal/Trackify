@@ -91,3 +91,8 @@ dialog::backdrop {
     max-width: none !important;
   }
 }
+
+/* Phones: the Today / Results / Doctor sheet bar is fixed to the bottom; keep the page end clear of it. */
+@media (max-width: 767px) {
+  body:has(nav[aria-label="Sections"]) { padding-bottom: calc(3.5rem + env(safe-area-inset-bottom)); }
+}

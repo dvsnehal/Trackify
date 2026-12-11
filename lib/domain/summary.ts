@@ -46,3 +46,12 @@ export function templateSummary(facts: SummaryFacts): string {
 }
 
 export { postCheckSummary, MAX_SUMMARY_CHARS, MAX_SUMMARY_SENTENCES, type PostCheck } from "./summary-check";
+
+// Summary text -> up to 3 bullets. Splits on a stop followed by space and a capital, so "26.3" stays
+// whole; "It is below the range…" belongs to the change sentence before it.
+export function summaryBullets(text: string): string[] {
+  return text.split(/(?<=[.!?])\s+(?=[A-Z])/).reduce<string[]>((acc, x) => {
+    if (acc.length && x.startsWith("It is ")) acc[acc.length - 1] += ` ${x}`; else acc.push(x);
+    return acc;
+  }, []).slice(0, 3);
+}

@@ -38,7 +38,7 @@ export default async function TestDetail({ params }: { params: Promise<{ profile
 
   return (
     <Page hero={<>
-      <ButtonLink href={`/p/${profile.id}`} variant="onDark" icon="back" className="border-0 px-0">{profile.display_name}&rsquo;s results</ButtonLink>
+      <ButtonLink href={`/p/${profile.id}/results`} variant="onDark" icon="back" className="border-0 px-0">{profile.display_name}&rsquo;s results</ButtonLink>
       <div className="mt-4 md:grid md:grid-cols-2 md:items-end md:gap-12">
         <div><H1>{s.name}</H1>{s.description && <p className="mt-2 text-white/85">{s.description}</p>}</div>
         <div className="mt-6 md:mt-0">
@@ -49,7 +49,7 @@ export default async function TestDetail({ params }: { params: Promise<{ profile
       </div>
     </>}>
       <div className="space-y-9">
-        <ProfileTabs profileId={profile.id} current="trends" />
+        <ProfileTabs profileId={profile.id} current="results" />
         {(change || p.position) && (
           <p className="max-w-[60ch] text-lg">
             {change && change !== "First result" ? `${change}. ` : ""}
@@ -109,7 +109,7 @@ export default async function TestDetail({ params }: { params: Promise<{ profile
                 ))}
               </ul>
             ) : <p className="mt-3 text-muted">Nothing yet. Notes such as &ldquo;dose changed&rdquo; appear as markers on the chart.</p>}
-            <ButtonLink href={`/p/${profile.id}/timeline`} variant="secondary" icon="plus" className="mt-4">Add a note to the timeline</ButtonLink>
+            <ButtonLink href={`/p/${profile.id}/results/timeline`} variant="secondary" icon="plus" className="mt-4">Add a note to the timeline</ButtonLink>
           </section>
         </div>
         {p.comparable && s.previous && <p className="sr-only">Previous result {formatNumber(s.previous.value!)} on {formatDate(s.previous.date)}.</p>}

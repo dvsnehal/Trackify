@@ -23,16 +23,35 @@ export function ProfileSwitcher({ profiles, activeId }: { profiles: P[]; activeI
   );
 }
 
-// Compact section switch for one person: replaces the big stacked Timeline / Doctor sheet buttons.
-export function ProfileTabs({ profileId, current }: { profileId: string; current: "trends" | "timeline" | "doctor" }) {
-  const tabs = [["trends", "Trends", ""], ["timeline", "Timeline", "/timeline"], ["doctor", "Doctor sheet", "/doctor"]] as const;
+// Panel ruling M8: Today · Results · Doctor sheet. A bottom bar on phones (thumb reach), top tabs
+// from md up. Timeline (and later Medicines) are views inside Results: see ResultsViews.
+export type Section = "today" | "results" | "doctor";
+export function ProfileTabs({ profileId, current }: { profileId: string; current: Section }) {
+  const tabs = [["today", "Today", "", "home"], ["results", "Results", "/results", "chart"], ["doctor", "Doctor sheet", "/doctor", "print"]] as const;
   return (
-    <nav aria-label="Sections" className="no-print -mx-4 flex gap-1 overflow-x-auto border-b border-line px-4 md:mx-0 md:px-0">
-      {tabs.map(([id, label, path]) => (
+    <nav aria-label="Sections" className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:static md:z-auto md:border-b md:border-t-0 md:bg-transparent md:pb-0">
+      <ul className="mx-auto grid max-w-[1080px] grid-cols-3 md:flex md:gap-1">
+        {tabs.map(([id, label, path, icon]) => (
+          <li key={id}>
+            <Link href={`/p/${profileId}${path}`} aria-current={id === current ? "page" : undefined}
+              className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-semibold md:min-h-11 md:flex-row md:border-b-[3px] md:px-3 md:text-base ${id === current ? "text-petrol md:border-petrol md:text-ink" : "text-muted hover:text-ink md:border-transparent"}`}>
+              <Icon name={icon} size={22} className="md:hidden" />{label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+// Views inside Results.
+export function ResultsViews({ profileId, current }: { profileId: string; current: "trends" | "timeline" }) {
+  const views = [["trends", "Trends", "/results"], ["timeline", "Timeline", "/results/timeline"]] as const;
+  return (
+    <nav aria-label="Results views" className="no-print flex gap-2">
+      {views.map(([id, label, path]) => (
         <Link key={id} href={`/p/${profileId}${path}`} aria-current={id === current ? "page" : undefined}
-          className={`flex min-h-11 shrink-0 items-center border-b-[3px] px-3 font-semibold ${id === current ? "border-petrol text-ink" : "border-transparent text-muted hover:text-ink"}`}>
-          {label}
-        </Link>
+          className={`flex min-h-10 items-center rounded-full border-2 px-4 text-sm font-semibold ${id === current ? "border-ink bg-ink text-white" : "border-track hover:border-ink"}`}>{label}</Link>
       ))}
     </nav>
   );

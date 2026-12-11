@@ -84,7 +84,7 @@ async function run<S extends z.ZodType>(
     } catch (e) {
       invalid = false;
       lastError = e instanceof ProviderError ? e.code : "unavailable";
-      if (attempt < c.AI_MAX_RETRIES && (lastError === "rate_limited" || lastError === "timeout")) await sleep(2000 * 2 ** attempt);
+      if (attempt < c.AI_MAX_RETRIES && ["rate_limited", "overloaded", "timeout"].includes(lastError)) await sleep(2000 * 2 ** attempt);
     }
   }
   return { output: null, run: { ...base, status: invalid ? "invalid_output" : "error", latency_ms: Date.now() - started, error_code: lastError, raw_output: invalid ? lastRaw : null } };

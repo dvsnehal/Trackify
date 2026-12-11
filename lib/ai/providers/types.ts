@@ -17,7 +17,7 @@ export interface AIProvider {
 }
 
 export class ProviderError extends Error {
-  constructor(public code: "rate_limited" | "timeout" | "unavailable" | "bad_response") {
+  constructor(public code: "rate_limited" | "overloaded" | "timeout" | "unavailable" | "bad_response") {
     super(code);
   }
 }

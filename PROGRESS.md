@@ -1,11 +1,11 @@
 # Progress
-Last updated: 14 Nov 2026 IST · Last commit: see `git log -1`
+Last updated: 11 Dec 2026 IST · Last commit: see `git log -1`
 ## Current milestone: DONE
 ## Next action
 For the owner, in this order:
 1. Run it: follow README.md ("Start it"), sign in as `owner@example.test`, and add `fixtures/synthetic/S01.pdf` to `S05.pdf`.
 2. Read the warning at the top of NEEDS_FROM_OWNER.md before using a free Gemini key with real reports.
-3. If you add a Gemini key: `npm run eval`, then `npm run eval -- --private` with your mother's PDFs in `fixtures/private/`, and compare with the numbers below.
+3. Gemini key added and synthetic eval done (below). Next: `npm run eval -- --private` with your mother's PDFs in `fixtures/private/`, and compare with the numbers below.
 4. Create a private GitHub repository and push, so CI runs for the first time (NEEDS_FROM_OWNER.md section 3).
 5. Before anyone outside the family uses it: docs/PRODUCTION.md.
 
@@ -23,7 +23,7 @@ None.
   - [x] README, SECURITY, PRIVACY, PRODUCTION, RUNBOOK, DESIGN, DECISIONS, OPEN_QUESTIONS
   - [x] Project skills: add-lab-test, run-extraction-eval, release-checklist (written by hand in the standard format; the skill-creator tool was not used)
   - [ ] Deploy to Vercel: NOT done (CLI not installed or signed in; steps in NEEDS_FROM_OWNER.md)
-  - [ ] Eval on the real provider: NOT done (no AI_API_KEY)
+  - [x] Eval on the real provider: synthetic fixtures only, 11 Dec 2026 (see Verification status). Private PDFs not yet run.
 ## Verification status
 All run on this machine on 14 Nov 2026, after the review fixes:
 
@@ -40,6 +40,7 @@ All run on this machine on 14 Nov 2026, after the review fixes:
 | Lighthouse mobile, `/sign-in` only | performance 100, accessibility 100, best practices 100 (SEO is low on purpose: the app asks not to be indexed) |
 | `npm audit --omit=dev` | 0 vulnerabilities. With dev tools included: 7 moderate, not fixed. |
 | Eval, mock provider | value 95.8% · unit 95.8% · mapping 95.8% · range 95.8% · flag 95.8% · dates 100% over 120 expected results in 12 synthetic text PDFs; 0 grounding failures; 0 values lost to redaction. The 5 misses are test names that wrap onto two lines. |
+| Eval, **gemini / gemini-3.5-flash-lite**, 11 Dec 2026 | value 100% · unit 100% · mapping 100% · range 100% · flag 100% · dates and lab 100% over the 70 results in the 9 reports that returned; 0 grounding failures; 0 values lost to redaction; 2 names needed the AI mapper. The other 3 reports (S01, S04, S07) failed with Google 503 "high demand" after one retry; each has passed at 100% in another run that day (S07 alone: 37/37). |
 
 The mock provider is a small rule-based reader, not an AI model. Its numbers say nothing about Gemini or about real lab PDFs.
 

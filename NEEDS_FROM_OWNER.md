@@ -35,7 +35,7 @@ insert into public.signup_allowlist (email) values ('you@example.com');
 Not done for you, because the build must never create accounts or sign in on your behalf.
 
 1. **Supabase**: create a free project at https://supabase.com in region **Mumbai (ap-south-1)**. Copy the project URL, anon key and service-role key into Vercel's environment variables (step 3). Apply the database with `npx supabase link` then `npx supabase db push`.
-2. **GitHub**: create a private repository and push this folder to it. CI then runs on every push.
+2. **GitHub**: done. Private repository https://github.com/dvsnehal/Trackify (branches `main` and `build/v1`).
 3. **Vercel**: create a free Hobby account at https://vercel.com, import the GitHub repository, and add every variable from `.env.example`. Hobby is for personal, non-commercial use only.
 
 ## 4. Settings to copy when you create the cloud Supabase project
